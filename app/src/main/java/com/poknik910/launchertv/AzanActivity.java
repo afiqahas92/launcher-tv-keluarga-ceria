@@ -42,9 +42,10 @@ public class AzanActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         int index = getIntent().getIntExtra(AzanScheduler.EXTRA_INDEX, 2);
-        String nama = Solat.NAMA[Math.max(0, Math.min(5, index))];
+        String nama = Solat.nama(index);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xF2050A12);
@@ -52,17 +53,17 @@ public class AzanActivity extends Activity {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setBackground(Ui.outline(this, 0xFF0F1620, 0x38FFFFFF, 1, 24));
         box.setPadding(Ui.dp(this, 40), Ui.dp(this, 30), Ui.dp(this, 40), Ui.dp(this, 30));
-        TextView t1 = Ui.text(this, "TELAH MASUK WAKTU", 14, 0xFFFFD27A, true);
+        TextView t1 = Ui.text(this, T.t("TELAH MASUK WAKTU", "IT IS NOW TIME FOR"), 14, 0xFFFFD27A, true);
         t1.setLetterSpacing(0.2f);
         box.addView(t1);
         box.addView(Ui.text(this, nama, 72, Ui.TEKS, true));
         Solat.Hari hari = Solat.today(this);
         String masa = hari != null ? Solat.hm(hari.masa[Math.max(0, Math.min(5, index))]) : "";
-        box.addView(Ui.text(this, masa + " · Zon " + Prefs.zone(this), 17, Ui.TEKS, false));
-        status = Ui.text(this, "Azan sedang berkumandang…", 14, 0xFFD5DDE6, false);
+        box.addView(Ui.text(this, masa + T.t(" · Zon ", " · Zone ") + Prefs.zone(this), 17, Ui.TEKS, false));
+        status = Ui.text(this, T.t("Azan sedang berkumandang…", "Azan is playing…"), 14, 0xFFD5DDE6, false);
         status.setPadding(0, Ui.dp(this, 16), 0, 0);
         box.addView(status);
-        stop = Ui.button(this, "Hentikan azan", true);
+        stop = Ui.button(this, T.t("Hentikan azan", "Stop azan"), true);
         stop.setOnClickListener(v -> finish());
         box.addView(stop, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 18, 0, 0));
         root.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
@@ -88,7 +89,7 @@ public class AzanActivity extends Activity {
             uri = Uri.fromFile(f);
         } else {
             uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-            status.setText("Tiada fail azan lagi. Muat naik MP3 azan di Tetapan › Tukar wallpaper & azan.");
+            status.setText(T.t("Tiada fail azan lagi. Muat naik MP3 azan di Tetapan › Tukar wallpaper & azan.", "No azan file yet. Upload an azan MP3 in Settings › Change wallpaper & azan."));
         }
         try {
             player = new MediaPlayer();
@@ -97,13 +98,13 @@ public class AzanActivity extends Activity {
             float vol = Prefs.num(this, "azanVol", 60) / 100f;
             player.setVolume(vol, vol);
             player.setOnCompletionListener(mp -> {
-                status.setText("Azan selesai.");
+                status.setText(T.t("Azan selesai.", "Azan finished."));
                 h.postDelayed(this::finish, 5000);
             });
             player.prepare();
             player.start();
         } catch (Exception e) {
-            status.setText("Fail azan tidak dapat dimainkan.");
+            status.setText(T.t("Fail azan tidak dapat dimainkan.", "The azan file could not be played."));
             h.postDelayed(this::finish, 15000);
         }
         // Tutup sendiri selepas 10 minit walau apa pun.

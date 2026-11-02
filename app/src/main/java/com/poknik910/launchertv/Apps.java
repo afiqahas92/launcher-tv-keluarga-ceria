@@ -88,7 +88,7 @@ final class Apps {
         Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
         if (i == null) i = pm.getLaunchIntentForPackage(pkg);
         if (i == null) {
-            Toast.makeText(c, "Aplikasi tidak dijumpai", Toast.LENGTH_SHORT).show();
+            Toast.makeText(c, T.t("Aplikasi tidak dijumpai", "App not found"), Toast.LENGTH_SHORT).show();
             return;
         }
         c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));

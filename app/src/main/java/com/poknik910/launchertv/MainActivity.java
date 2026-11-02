@@ -31,6 +31,9 @@ import java.util.concurrent.Executors;
 
 /** Home screen: gaya "Gelap moden" (Pilihan 1). */
 public class MainActivity extends Activity {
+    private static final String[] HARI_EN = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+    private static final String[] BULAN_EN = {"January", "February", "March", "April", "May", "June", "July",
+            "August", "September", "October", "November", "December"};
     private static final String[] HARI = {"Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"};
     private static final String[] BULAN = {"Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai",
             "Ogos", "September", "Oktober", "November", "Disember"};
@@ -52,6 +55,7 @@ public class MainActivity extends Activity {
     private FrameLayout offOverlay;
     private TextView offCount;
 
+    private boolean builtLang;
     private long lastInteraction;
     private long lastCuaca;
     private File shownWallpaper;
@@ -61,6 +65,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
+        builtLang = T.en();
         setContentView(build());
     }
 
@@ -95,7 +101,7 @@ public class MainActivity extends Activity {
 
         LinearLayout kiri = Ui.vbox(this);
         top.addView(kiri, Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        kiri.addView(Ui.text(this, "Selamat datang", 16, Ui.KUNING, true));
+        kiri.addView(Ui.text(this, T.t("Selamat datang", "Welcome"), 16, Ui.KUNING, true));
         LinearLayout jamRow = Ui.hbox(this);
         jamRow.setGravity(Gravity.BOTTOM);
         jam = Ui.text(this, "--:--", 70, Ui.TEKS, true);
@@ -113,7 +119,7 @@ public class MainActivity extends Activity {
         kiri.addView(hijriZon);
         LinearLayout chips = Ui.hbox(this);
         chips.setPadding(0, dp(8), 0, 0);
-        cuacaChip = chip("Cuaca …");
+        cuacaChip = chip(T.t("Cuaca …", "Weather …"));
         chips.addView(cuacaChip);
         aqiBox = Ui.hbox(this);
         aqiBox.setBackground(Ui.round(this, Ui.KAD, 999));
@@ -135,10 +141,10 @@ public class MainActivity extends Activity {
         LinearLayout ikon = Ui.hbox(this);
         ikon.setGravity(Gravity.END);
         ikon.addView(iconButton(R.drawable.ic_input, "Input", v -> openSettings(Settings.ACTION_SETTINGS)));
-        ikon.addView(iconButton(R.drawable.ic_wifi, "Rangkaian", v -> openSettings(Settings.ACTION_WIFI_SETTINGS)));
-        ikon.addView(iconButton(R.drawable.ic_tetapan, "Tetapan", v -> startActivity(new Intent(this, MenuActivity.class))));
+        ikon.addView(iconButton(R.drawable.ic_wifi, T.t("Rangkaian", "Network"), v -> openSettings(Settings.ACTION_WIFI_SETTINGS)));
+        ikon.addView(iconButton(R.drawable.ic_tetapan, T.t("Tetapan", "Settings"), v -> startActivity(new Intent(this, MenuActivity.class))));
         kanan.addView(ikon);
-        TextView hak = Ui.text(this, Ui.HAK_MILIK, 9, Ui.PUDAR, false);
+        TextView hak = Ui.text(this, Ui.hakMilik(), 9, Ui.PUDAR, false);
         hak.setPadding(0, dp(6), dp(4), 0);
         kanan.addView(hak);
         kanan.addView(buildHadis(), Ui.lpm(this, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 10, 0, 0));
@@ -158,7 +164,7 @@ public class MainActivity extends Activity {
         ayat.setBackground(Ui.round(this, Ui.KAD, 12));
         ayat.setPadding(dp(14), dp(8), dp(14), dp(8));
         ayat.setGravity(Gravity.CENTER_VERTICAL);
-        ayatTajuk = Ui.text(this, "AYAT HARIAN", 9, Ui.PUDAR, true);
+        ayatTajuk = Ui.text(this, T.t("AYAT HARIAN", "VERSE OF THE DAY"), 9, Ui.PUDAR, true);
         ayatTajuk.setLetterSpacing(0.12f);
         ayatTeks = Ui.text(this, "", 12, Ui.TEKS, false);
         ayatTeks.setMaxLines(2);
@@ -206,7 +212,7 @@ public class MainActivity extends Activity {
         card.setBackground(Ui.round(this, Ui.alpha(Ui.KAD, 0.94f), 14));
         card.setPadding(dp(18), dp(14), dp(18), dp(14));
         LinearLayout head = Ui.hbox(this);
-        TextView t = Ui.text(this, "HADIS HARIAN", 9, Ui.PUDAR, true);
+        TextView t = Ui.text(this, T.t("HADIS HARIAN", "HADITH OF THE DAY"), 9, Ui.PUDAR, true);
         t.setLetterSpacing(0.12f);
         head.addView(t);
         head.addView(Ui.grow(this));
@@ -238,22 +244,22 @@ public class MainActivity extends Activity {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setBackground(Ui.outline(this, Ui.KAD, Ui.GARIS, 1, 22));
         box.setPadding(dp(36), dp(28), dp(36), dp(28));
-        box.addView(Ui.text(this, "TV akan ditutup dalam", 22, Ui.TEKS, true));
+        box.addView(Ui.text(this, T.t("TV akan ditutup dalam", "TV will turn off in"), 22, Ui.TEKS, true));
         offCount = Ui.text(this, "1:00", 64, Ui.KUNING, true);
         box.addView(offCount);
-        TextView sub = Ui.text(this, "Tiada aplikasi dibuka selama 30 minit.\nTekan mana-mana butang remote untuk teruskan.", 14, 0xFFC9D2D0, false);
+        TextView sub = Ui.text(this, T.t("Tiada aplikasi dibuka selama 30 minit.\nTekan mana-mana butang remote untuk teruskan.", "No app has been opened for 30 minutes.\nPress any remote button to continue."), 14, 0xFFC9D2D0, false);
         sub.setGravity(Gravity.CENTER);
         box.addView(sub);
         LinearLayout btns = Ui.hbox(this);
         btns.setPadding(0, dp(18), 0, 0);
-        Button keep = Ui.button(this, "Teruskan menonton", true);
+        Button keep = Ui.button(this, T.t("Teruskan menonton", "Keep watching"), true);
         keep.setOnClickListener(v -> cancelAutoOff());
-        Button now = Ui.button(this, "Tutup sekarang", false);
+        Button now = Ui.button(this, T.t("Tutup sekarang", "Turn off now"), false);
         now.setOnClickListener(v -> sleepNow());
         btns.addView(keep);
         btns.addView(now, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 12, 0, 0, 0));
         box.addView(btns);
-        TextView note = Ui.text(this, "Admin boleh matikan fungsi ini: Tetapan › Panel Admin › TV tutup sendiri", 11, Ui.PUDAR, false);
+        TextView note = Ui.text(this, T.t("Admin boleh matikan fungsi ini: Tetapan › Panel Admin › TV tutup sendiri", "Admin can turn this off: Settings › Admin Panel › TV auto-off"), 11, Ui.PUDAR, false);
         note.setPadding(0, dp(14), 0, 0);
         box.addView(note);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
@@ -267,6 +273,11 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        T.load(this);
+        if (builtLang != T.en()) {
+            recreate();
+            return;
+        }
         if (!Prefs.setupDone(this)) {
             startActivity(new Intent(this, SetupActivity.class));
             return;
@@ -333,9 +344,9 @@ public class MainActivity extends Activity {
         int h = c.get(Calendar.HOUR_OF_DAY), m = c.get(Calendar.MINUTE);
         int h12 = h % 12 == 0 ? 12 : h % 12;
         jam.setText(h12 + ":" + (m < 10 ? "0" : "") + m);
-        ampm.setText(h < 12 ? "PG" : (h < 19 ? "PTG" : "MLM"));
-        tarikh.setText(HARI[c.get(Calendar.DAY_OF_WEEK) - 1] + ", " + c.get(Calendar.DAY_OF_MONTH) + " "
-                + BULAN[c.get(Calendar.MONTH)] + " " + c.get(Calendar.YEAR));
+        ampm.setText(T.en() ? (h < 12 ? "AM" : "PM") : (h < 12 ? "PG" : (h < 19 ? "PTG" : "MLM")));
+        tarikh.setText((T.en() ? HARI_EN : HARI)[c.get(Calendar.DAY_OF_WEEK) - 1] + ", " + c.get(Calendar.DAY_OF_MONTH) + " "
+                + (T.en() ? BULAN_EN : BULAN)[c.get(Calendar.MONTH)] + " " + c.get(Calendar.YEAR));
         if (m != lastMinute) {
             lastMinute = m;
             refreshSolat();
@@ -362,7 +373,7 @@ public class MainActivity extends Activity {
         }
         Updater.Release r = Updater.check(this, false);
         if (r != null) ui.post(() -> {
-            updateBanner.setText("Versi baru " + r.version + " tersedia. Tekan untuk pasang");
+            updateBanner.setText(T.t("Versi baru ", "New version ") + r.version + T.t(" tersedia. Tekan untuk pasang", " available. Press to install"));
             updateBanner.setVisibility(View.VISIBLE);
         });
     }
@@ -381,7 +392,7 @@ public class MainActivity extends Activity {
         Solat.Hari h = Solat.today(this);
         String zon = Prefs.zone(this);
         String hijri = h != null ? Solat.hijriText(h.hijri) : "";
-        hijriZon.setText((hijri.isEmpty() ? "" : hijri + " · ") + "Zon " + Prefs.str(this, "zoneShort", zon) + " (" + zon + ")");
+        hijriZon.setText((hijri.isEmpty() ? "" : hijri + " · ") + T.t("Zon ", "Zone ") + Prefs.str(this, "zoneShort", zon) + " (" + zon + ")");
         solatRow.removeAllViews();
         long now = System.currentTimeMillis();
         Solat.Seterusnya next = Solat.next(this, now);
@@ -391,13 +402,13 @@ public class MainActivity extends Activity {
             cell.setPadding(dp(10), dp(8), dp(8), dp(6));
             cell.setBackground(Ui.round(this, isNext ? Ui.KUNING : Ui.alpha(Ui.KAD, 0.94f), 12));
             int fg = isNext ? Ui.GELAP : Ui.TEKS;
-            cell.addView(Ui.text(this, Solat.NAMA[i], 10, fg, true));
+            cell.addView(Ui.text(this, Solat.nama(i), 10, fg, true));
             TextView t = Ui.text(this, h == null ? "--:--" : Solat.hm(h.masa[i]), 19, fg, true);
             cell.addView(t);
             if (isNext) {
                 long mins = Math.max(0, (next.at - now) / 60000L);
-                String left = mins >= 60 ? (mins / 60) + "j " + (mins % 60) + "m" : mins + " minit";
-                cell.addView(Ui.text(this, "Seterusnya · " + left, 8, fg, true));
+                String left = mins >= 60 ? (mins / 60) + "j " + (mins % 60) + "m" : mins + T.t(" minit", " min");
+                cell.addView(Ui.text(this, T.t("Seterusnya · ", "Next · ") + left, 8, fg, true));
             }
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
             p.setMargins(i == 0 ? 0 : dp(7), 0, 0, 0);
@@ -409,14 +420,14 @@ public class MainActivity extends Activity {
         JSONObject hd = Harian.hadis(this);
         if (hd != null) {
             hadisAr.setText(hd.optString("ar"));
-            hadisMs.setText("“" + hd.optString("ms") + "”");
-            hadisRujukan.setText(hd.optString("rujukan"));
+            hadisMs.setText("“" + (T.en() ? hd.optString("en", hd.optString("ms")) : hd.optString("ms")) + "”");
+            hadisRujukan.setText(T.en() ? hd.optString("rujukan_en", hd.optString("rujukan")) : hd.optString("rujukan"));
             hadisStatus.setText(hd.optString("status", "Sahih").toUpperCase(Locale.ROOT));
         }
         JSONObject ay = Harian.ayat(this);
         if (ay != null) {
-            ayatTajuk.setText("AYAT HARIAN · " + ay.optString("surah"));
-            ayatTeks.setText(ay.optString("ms"));
+            ayatTajuk.setText(T.t("AYAT HARIAN · ", "VERSE OF THE DAY · ") + ay.optString("surah"));
+            ayatTeks.setText(T.en() ? ay.optString("en", ay.optString("ms")) : ay.optString("ms"));
         }
     }
 
@@ -444,14 +455,14 @@ public class MainActivity extends Activity {
         List<Apps.Entry> fav = Apps.favourites(this, 4);
         View first = null;
         for (Apps.Entry e : fav) {
-            String sub = Prefs.isLocked(this, e.pkg) ? (Prefs.watchAllowed(this) ? "Dibuka" : "Kunci kuiz: ON") : "";
+            String sub = Prefs.isLocked(this, e.pkg) ? (Prefs.watchAllowed(this) ? T.t("Dibuka", "Unlocked") : T.t("Kunci kuiz: ON", "Quiz lock: ON")) : "";
             View t = appTile(e.label, sub, e.banner != null ? e.banner : e.icon, e.banner != null, v -> Apps.open(this, e));
             if (first == null) first = t;
             appRow.addView(t);
         }
-        appRow.addView(appTile("Mod Anak", "Kuiz BM · Arab · Math · Sains · P.Islam", null, false,
+        appRow.addView(appTile(T.t("Mod Anak", "Kids Mode"), T.t("Kuiz BM · Arab · Math · Sains · P.Islam", "Quiz: BM · Arabic · Math · Science · Islamic"), null, false,
                 v -> startActivity(new Intent(this, PinActivity.class).putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_ADMIN))));
-        appRow.addView(appTile("Semua App", "", null, false, v -> startActivity(new Intent(this, AppsActivity.class))));
+        appRow.addView(appTile(T.t("Semua App", "All Apps"), "", null, false, v -> startActivity(new Intent(this, AppsActivity.class))));
         if (first != null) first.requestFocus();
     }
 
@@ -522,7 +533,7 @@ public class MainActivity extends Activity {
             offSeconds = 60;
             offCount.setText("1:00");
             offOverlay.setVisibility(View.VISIBLE);
-            offOverlay.findViewsWithText(new java.util.ArrayList<>(), "Teruskan menonton", View.FIND_VIEWS_WITH_TEXT);
+            offOverlay.findViewsWithText(new java.util.ArrayList<>(), T.t("Teruskan menonton", "Keep watching"), View.FIND_VIEWS_WITH_TEXT);
             View keep = findButton(offOverlay);
             if (keep != null) keep.requestFocus();
         }
@@ -555,7 +566,7 @@ public class MainActivity extends Activity {
         hideOffOverlay();
         lastInteraction = System.currentTimeMillis();
         if (!KunciService.sleep()) {
-            android.widget.Toast.makeText(this, "Hidupkan servis Kunci Kuiz untuk membolehkan TV tutup sendiri", android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, T.t("Hidupkan servis Kunci Kuiz untuk membolehkan TV tutup sendiri", "Turn on the Quiz Lock service so the TV can turn itself off"), android.widget.Toast.LENGTH_LONG).show();
         }
     }
 }

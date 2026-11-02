@@ -27,12 +27,13 @@ public class AdminActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         LinearLayout root = Ui.screen(this);
         root.setPadding(Ui.dp(this, 56), Ui.dp(this, 28), Ui.dp(this, 56), Ui.dp(this, 16));
         LinearLayout head = Ui.hbox(this);
-        head.addView(Ui.text(this, "Panel Admin", 28, Ui.TEKS, true));
+        head.addView(Ui.text(this, T.t("Panel Admin", "Admin Panel"), 28, Ui.TEKS, true));
         head.addView(Ui.grow(this));
-        head.addView(Ui.text(this, "Ibu / Ayah · PIN disahkan", 13, Ui.PUDAR, false));
+        head.addView(Ui.text(this, T.t("Ibu / Ayah · PIN disahkan", "Parent · PIN verified"), 13, Ui.PUDAR, false));
         root.addView(head);
 
         ScrollView sv = new ScrollView(this);
@@ -54,31 +55,31 @@ public class AdminActivity extends Activity {
     private int dp(float v) { return Ui.dp(this, v); }
 
     private void build() {
-        section("Mod Kuiz");
-        list.addView(toggle("Kuiz untuk YouTube", "HIDUP · anak perlu lulus kuiz dulu", "DIMATIKAN · semua boleh tonton terus", "kuizYt", true));
-        list.addView(toggle("Kuiz untuk Netflix", "HIDUP · anak perlu lulus kuiz dulu", "DIMATIKAN · semua boleh tonton terus", "kuizNf", true));
-        list.addView(stepper("Bilangan soalan", "soalan", () -> Prefs.numQuestions(this), v -> {
+        section(T.t("Mod Kuiz", "Quiz Mode"));
+        list.addView(toggle(T.t("Kuiz untuk YouTube", "Quiz for YouTube"), T.t("HIDUP · anak perlu lulus kuiz dulu", "ON · children must pass the quiz first"), T.t("DIMATIKAN · semua boleh tonton terus", "OFF · everyone can watch directly"), "kuizYt", true));
+        list.addView(toggle(T.t("Kuiz untuk Netflix", "Quiz for Netflix"), T.t("HIDUP · anak perlu lulus kuiz dulu", "ON · children must pass the quiz first"), T.t("DIMATIKAN · semua boleh tonton terus", "OFF · everyone can watch directly"), "kuizNf", true));
+        list.addView(stepper(T.t("Bilangan soalan", "Number of questions"), "soalan", () -> Prefs.numQuestions(this), v -> {
             int q = Math.max(5, Math.min(100, v));
             Prefs.putNum(this, "numQ", q);
             if (Prefs.num(this, "pass", 45) > q) Prefs.putNum(this, "pass", q);
             if (passPaint != null) passPaint.run();
         }, 5));
-        list.addView(stepper("Perlu betul untuk lulus", "betul", () -> Prefs.passMark(this), v -> {
+        list.addView(stepper(T.t("Perlu betul untuk lulus", "Correct answers needed to pass"), "betul", () -> Prefs.passMark(this), v -> {
             Prefs.putNum(this, "pass", Math.max(1, Math.min(Prefs.numQuestions(this), v)));
             rebuildLater();
         }, 1));
-        list.addView(stepper("Masa tonton selepas lulus", "minit", () -> Prefs.rewardMinutes(this), v -> {
+        list.addView(stepper(T.t("Masa tonton selepas lulus", "Watch time after passing"), "minit", () -> Prefs.rewardMinutes(this), v -> {
             Prefs.putNum(this, "reward", Math.max(5, Math.min(240, v)));
             rebuildLater();
         }, 5));
 
         LinearLayout pause = card();
-        pause.addView(Ui.text(this, "Matikan kuiz sementara (semua aplikasi)", 16, Ui.TEKS, true));
+        pause.addView(Ui.text(this, T.t("Matikan kuiz sementara (semua aplikasi)", "Pause the quiz temporarily (all apps)"), 16, Ui.TEKS, true));
         LinearLayout chips = Ui.hbox(this);
         chips.setPadding(0, dp(8), 0, dp(6));
         String[] lbl = {"1 jam", "3 jam", "Sehingga esok", "Batal"};
         for (String l : lbl) {
-            Button bt = Ui.button(this, l, false);
+            Button bt = Ui.button(this, pauseLabel(l), false);
             bt.setTextSize(14);
             bt.setOnClickListener(v -> setPause(l));
             chips.addView(bt, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 10, 0));
@@ -88,42 +89,42 @@ public class AdminActivity extends Activity {
         pause.addView(pauseMsg);
         list.addView(pause);
 
-        section("Profil anak");
+        section(T.t("Profil anak", "Child profiles"));
         profiles = Ui.vbox(this);
         list.addView(profiles);
-        Button add = Ui.button(this, "+ Tambah anak", false);
+        Button add = Ui.button(this, T.t("+ Tambah anak", "+ Add child"), false);
         add.setOnClickListener(v -> startActivity(new Intent(this, AddChildActivity.class)));
         list.addView(add, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 8, 0, 0));
 
-        section("TV & azan");
-        list.addView(toggle("TV tutup sendiri", "HIDUP · tutup jika tiada aplikasi dibuka selama 30 minit", "DIMATIKAN · TV kekal hidup", "autoOff", true));
-        list.addView(toggle("Azan masuk waktu", "HIDUP · azan dimainkan dan video dijeda", "DIMATIKAN", "azanOn", true));
-        list.addView(stepper("Kelantangan azan", "%", () -> Prefs.num(this, "azanVol", 60), v -> {
+        section(T.t("TV & azan", "TV & azan"));
+        list.addView(toggle(T.t("TV tutup sendiri", "TV auto-off"), T.t("HIDUP · tutup jika tiada aplikasi dibuka selama 30 minit", "ON · turns off if no app is opened for 30 minutes"), T.t("DIMATIKAN · TV kekal hidup", "OFF · TV stays on"), "autoOff", true));
+        list.addView(toggle(T.t("Azan masuk waktu", "Azan at prayer time"), T.t("HIDUP · azan dimainkan dan video dijeda", "ON · azan plays and video is paused"), "DIMATIKAN", "azanOn", true));
+        list.addView(stepper(T.t("Kelantangan azan", "Azan volume"), "%", () -> Prefs.num(this, "azanVol", 60), v -> {
             Prefs.putNum(this, "azanVol", Math.max(10, Math.min(100, v)));
             rebuildLater();
         }, 10));
         LinearLayout servis = card();
-        servis.addView(Ui.text(this, "Servis Kunci Kuiz", 16, Ui.TEKS, true));
+        servis.addView(Ui.text(this, T.t("Servis Kunci Kuiz", "Quiz Lock service"), 16, Ui.TEKS, true));
         servisStatus = Ui.text(this, servisText(), 13, Ui.PUDAR, false);
         servis.addView(servisStatus);
-        Button bukaServis = Ui.button(this, "Buka tetapan Kebolehcapaian", false);
+        Button bukaServis = Ui.button(this, T.t("Buka tetapan Kebolehcapaian", "Open Accessibility settings"), false);
         bukaServis.setOnClickListener(v -> open(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         servis.addView(bukaServis, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 8, 0, 0));
         list.addView(servis);
 
-        section("Lain-lain");
+        section(T.t("Lain-lain", "Other"));
         LinearLayout acts = Ui.hbox(this);
-        acts.addView(action("Tukar PIN", v -> startActivity(new Intent(this, PinActivity.class).putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_CREATE))));
-        acts.addView(action("Tukar zon solat", v -> startActivity(new Intent(this, SetupActivity.class).putExtra(SetupActivity.EXTRA_ZONE_ONLY, true))));
-        acts.addView(action("Wallpaper & azan", v -> startActivity(new Intent(this, WallpaperActivity.class))));
-        acts.addView(action("Buang iklan", v -> startActivity(new Intent(this, BersihActivity.class))));
-        acts.addView(action("Semak kemas kini", v -> startActivity(new Intent(this, UpdateActivity.class))));
+        acts.addView(action(T.t("Tukar PIN", "Change PIN"), v -> startActivity(new Intent(this, PinActivity.class).putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_CREATE))));
+        acts.addView(action(T.t("Tukar zon solat", "Change prayer zone"), v -> startActivity(new Intent(this, SetupActivity.class).putExtra(SetupActivity.EXTRA_ZONE_ONLY, true))));
+        acts.addView(action(T.t("Wallpaper & azan", "Wallpaper & azan"), v -> startActivity(new Intent(this, WallpaperActivity.class))));
+        acts.addView(action(T.t("Buang iklan", "Remove ads"), v -> startActivity(new Intent(this, BersihActivity.class))));
+        acts.addView(action(T.t("Semak kemas kini", "Check for updates"), v -> startActivity(new Intent(this, UpdateActivity.class))));
         list.addView(acts);
 
-        TextView hub = Ui.text(this, Ui.HUBUNGI, 13, 0xFFC9D2D0, false);
+        TextView hub = Ui.text(this, Ui.hubungi(), 13, 0xFFC9D2D0, false);
         hub.setPadding(0, dp(20), 0, dp(4));
         list.addView(hub);
-        TextView hak = Ui.text(this, Ui.HAK_MILIK + " · Versi " + BuildConfig.VERSION_NAME + " · Profil Ibu / Ayah sentiasa tanpa kuiz", 12, Ui.PUDAR, false);
+        TextView hak = Ui.text(this, Ui.hakMilik() + T.t(" · Versi ", " · Version ") + BuildConfig.VERSION_NAME + T.t(" · Profil Ibu / Ayah sentiasa tanpa kuiz", " · Parent profile never gets the quiz"), 12, Ui.PUDAR, false);
         list.addView(hak);
         refreshProfiles();
     }
@@ -202,7 +203,7 @@ public class AdminActivity extends Activity {
         Runnable paint = () -> {
             String extra = "";
             if (unit.equals("betul")) extra = " / " + Prefs.numQuestions(this) + " (" + Math.round(100f * Prefs.passMark(this) / Prefs.numQuestions(this)) + "%)";
-            val.setText(get.get() + (unit.equals("%") ? "%" : " " + unit) + extra);
+            val.setText(get.get() + (unit.equals("%") ? "%" : " " + unitLabel(unit)) + extra);
         };
         paint.run();
         if (unit.equals("betul")) passPaint = paint;
@@ -232,19 +233,19 @@ public class AdminActivity extends Activity {
         profiles.removeAllViews();
         List<Prefs.Child> kids = Prefs.children(this);
         if (kids.isEmpty()) {
-            profiles.addView(Ui.text(this, "Belum ada profil anak.", 14, Ui.PUDAR, false));
+            profiles.addView(Ui.text(this, T.t("Belum ada profil anak.", "No child profiles yet."), 14, Ui.PUDAR, false));
         }
         for (Prefs.Child k : kids) {
             LinearLayout row = Ui.hbox(this);
             row.setBackground(Ui.round(this, Ui.KAD, 14));
             row.setPadding(dp(18), dp(8), dp(12), dp(8));
-            row.addView(Ui.text(this, k.name + " · " + k.age + " tahun · " + Prefs.level(k.age), 16, Ui.TEKS, true),
+            row.addView(Ui.text(this, k.name + " · " + k.age + T.t(" tahun · ", " years old · ") + Prefs.level(k.age), 16, Ui.TEKS, true),
                     new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            Button del = Ui.button(this, "Buang", false);
+            Button del = Ui.button(this, T.t("Buang", "Remove"), false);
             del.setTextSize(14);
             del.setOnClickListener(v -> new AlertDialog.Builder(this)
-                    .setMessage("Buang profil " + k.name + "?")
-                    .setPositiveButton("Buang", (d, w) -> { Prefs.removeChild(this, k.id); refreshProfiles(); })
+                    .setMessage(T.t("Buang profil ", "Remove profile ") + k.name + "?")
+                    .setPositiveButton(T.t("Buang", "Remove"), (d, w) -> { Prefs.removeChild(this, k.id); refreshProfiles(); })
                     .setNegativeButton("Batal", null).show());
             row.addView(del);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -269,16 +270,34 @@ public class AdminActivity extends Activity {
         pauseMsg.setText(pauseText());
     }
 
+    private static String pauseLabel(String key) {
+        switch (key) {
+            case "1 jam": return T.t("1 jam", "1 hour");
+            case "3 jam": return T.t("3 jam", "3 hours");
+            case "Sehingga esok": return T.t("Sehingga esok", "Until tomorrow");
+            default: return T.t("Batal", "Cancel");
+        }
+    }
+
+    private static String unitLabel(String unit) {
+        switch (unit) {
+            case "soalan": return T.t("soalan", "questions");
+            case "betul": return T.t("betul", "correct");
+            case "minit": return T.t("minit", "minutes");
+            default: return unit;
+        }
+    }
+
     private String pauseText() {
         long until = Prefs.lng(this, "pauseUntil", 0);
-        if (until <= System.currentTimeMillis()) return "Contoh: untuk tonton bersama keluarga tanpa diganggu soalan.";
-        return "Kuiz dimatikan sehingga " + Solat.hm(until) + ". Ia hidup semula secara automatik.";
+        if (until <= System.currentTimeMillis()) return T.t("Contoh: untuk tonton bersama keluarga tanpa diganggu soalan.", "Example: to watch together as a family without quiz interruptions.");
+        return T.t("Kuiz dimatikan sehingga ", "Quiz paused until ") + Solat.hm(until) + T.t(". Ia hidup semula secara automatik.", ". It turns back on automatically.");
     }
 
     private String servisText() {
         return KunciService.running()
-                ? "HIDUP · YouTube/Netflix dikunci walau dibuka dari mana-mana"
-                : "BELUM HIDUP · hidupkan \"Launcher TV Keluarga: Kunci Kuiz\" dalam Kebolehcapaian supaya kunci tidak boleh dielak";
+                ? T.t("HIDUP · YouTube/Netflix dikunci walau dibuka dari mana-mana", "ON · YouTube/Netflix are locked wherever they are opened from")
+                : T.t("BELUM HIDUP · hidupkan \"Launcher TV Keluarga: Kunci Kuiz\" dalam Kebolehcapaian supaya kunci tidak boleh dielak", "NOT ON · turn on \"Launcher TV Keluarga: Kunci Kuiz\" in Accessibility so the lock cannot be bypassed");
     }
 
     private void open(String action) {

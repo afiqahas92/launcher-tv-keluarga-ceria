@@ -20,23 +20,24 @@ public class AddChildActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         LinearLayout root = Ui.screen(this);
         root.setPadding(Ui.dp(this, 64), Ui.dp(this, 40), Ui.dp(this, 64), Ui.dp(this, 24));
-        root.addView(Ui.text(this, "Tambah profil anak", 28, Ui.TEKS, true));
+        root.addView(Ui.text(this, T.t("Tambah profil anak", "Add child profile"), 28, Ui.TEKS, true));
 
-        root.addView(label("Nama panggilan"));
+        root.addView(label(T.t("Nama panggilan", "Nickname")));
         name = new EditText(this);
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         name.setTextColor(Ui.TEKS);
         name.setHintTextColor(Ui.PUDAR);
-        name.setHint("Contoh: Adik, Angah, Along");
+        name.setHint(T.t("Contoh: Adik, Angah, Along", "Example: Adam, Sara, Ali"));
         name.setTextSize(20);
         name.setBackground(Ui.focusable(this, Ui.KAD, Ui.KAD2, 12));
         name.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
         name.setSingleLine(true);
         root.addView(name, new LinearLayout.LayoutParams(Ui.dp(this, 420), ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        root.addView(label("Umur (soalan kuiz ikut umur ini)"));
+        root.addView(label(T.t("Umur (soalan kuiz ikut umur ini)", "Age (quiz questions follow this age)")));
         GridLayout g = new GridLayout(this);
         g.setColumnCount(13);
         for (int i = 0; i < 13; i++) {
@@ -53,14 +54,14 @@ public class AddChildActivity extends Activity {
             g.addView(bt);
         }
         root.addView(g);
-        hint = Ui.text(this, "Pilih umur anak", 14, Ui.PUDAR, false);
+        hint = Ui.text(this, T.t("Pilih umur anak", "Choose the child's age"), 14, Ui.PUDAR, false);
         hint.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 20));
         root.addView(hint);
 
         LinearLayout btns = Ui.hbox(this);
-        Button save = Ui.button(this, "Simpan", true);
+        Button save = Ui.button(this, T.t("Simpan", "Save"), true);
         save.setOnClickListener(v -> save());
-        Button cancel = Ui.button(this, "Batal", false);
+        Button cancel = Ui.button(this, T.t("Batal", "Cancel"), false);
         cancel.setOnClickListener(v -> finish());
         btns.addView(save);
         btns.addView(cancel, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 12, 0, 0, 0));
@@ -82,20 +83,20 @@ public class AddChildActivity extends Activity {
             ages[i].setBackground(Ui.focusable(this, on ? Ui.KUNING : Ui.KAD2, on ? 0xFFFFCB73 : 0xFF33504F, 12));
             ages[i].setTextColor(on ? Ui.GELAP : Ui.TEKS);
         }
-        hint.setText(a + " tahun · soalan tahap " + Prefs.level(a));
+        hint.setText(a + T.t(" tahun · soalan tahap ", " years old · question level ") + Prefs.level(a));
         hint.setTextColor(Ui.PUDAR);
     }
 
     private void save() {
         String n = name.getText().toString().trim();
         if (n.isEmpty()) {
-            hint.setText("Sila isi nama anak");
+            hint.setText(T.t("Sila isi nama anak", "Please enter the child's name"));
             hint.setTextColor(Ui.MERAH);
             name.requestFocus();
             return;
         }
         if (age == 0) {
-            hint.setText("Sila pilih umur anak");
+            hint.setText(T.t("Sila pilih umur anak", "Please choose the child's age"));
             hint.setTextColor(Ui.MERAH);
             return;
         }

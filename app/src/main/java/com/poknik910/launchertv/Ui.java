@@ -29,8 +29,14 @@ final class Ui {
     static final int MERAH = 0xFFF2A097;
     static final int GELAP = 0xFF12191B;
 
-    static final String HAK_MILIK = "Hak milik poknik910@gmail.com";
-    static final String HUBUNGI = "Ada cadangan penambahbaikan? Email poknik910@gmail.com atau WhatsApp +60199409950";
+    static String hakMilik() {
+        return T.t("Hak milik poknik910@gmail.com", "Owned by poknik910@gmail.com");
+    }
+
+    static String hubungi() {
+        return T.t("Ada cadangan penambahbaikan? Email poknik910@gmail.com atau WhatsApp +60199409950",
+                "Suggestions for improvement? Email poknik910@gmail.com or WhatsApp +60199409950");
+    }
 
     private Ui() {}
 

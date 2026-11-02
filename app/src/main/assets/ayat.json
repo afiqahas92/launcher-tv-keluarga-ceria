@@ -1,5 +1,17 @@
 [
-  {"ms": "Sesungguhnya bersama kesukaran itu ada kemudahan.", "surah": "AL-INSYIRAH 94:6"},
-  {"ms": "Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.", "surah": "AL-BAQARAH 2:286"},
-  {"ms": "Ingatlah, hanya dengan mengingati Allah hati menjadi tenteram.", "surah": "AR-RA'D 13:28"}
+  {
+    "ms": "Sesungguhnya bersama kesukaran itu ada kemudahan.",
+    "surah": "AL-INSYIRAH 94:6",
+    "en": "Indeed, with hardship comes ease."
+  },
+  {
+    "ms": "Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.",
+    "surah": "AL-BAQARAH 2:286",
+    "en": "Allah does not burden a soul beyond what it can bear."
+  },
+  {
+    "ms": "Ingatlah, hanya dengan mengingati Allah hati menjadi tenteram.",
+    "surah": "AR-RA'D 13:28",
+    "en": "Verily, in the remembrance of Allah do hearts find rest."
+  }
 ]

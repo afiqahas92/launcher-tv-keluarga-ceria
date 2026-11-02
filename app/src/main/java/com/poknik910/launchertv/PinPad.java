@@ -37,7 +37,7 @@ final class PinPad extends LinearLayout {
         grid.setColumnCount(3);
         String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "Padam", "0", "OK"};
         for (String k : keys) {
-            Button b = Ui.button(c, k, k.equals("OK"));
+            Button b = Ui.button(c, k.equals("Padam") ? T.t("Padam", "Delete") : k, k.equals("OK"));
             b.setTextSize(k.length() > 1 ? 14 : 20);
             b.setPadding(0, 0, 0, 0);
             GridLayout.LayoutParams p = new GridLayout.LayoutParams();
@@ -74,7 +74,7 @@ final class PinPad extends LinearLayout {
             if (pin.length() > 0) pin.setLength(pin.length() - 1);
         } else if (k.equals("OK")) {
             if (pin.length() >= 4 && listener != null) listener.onOk(pin.toString());
-            else setHint("Masukkan sekurang-kurangnya 4 nombor", true);
+            else setHint(T.t("Masukkan sekurang-kurangnya 4 nombor", "Enter at least 4 digits"), true);
             return;
         } else if (pin.length() < 6) {
             pin.append(k);

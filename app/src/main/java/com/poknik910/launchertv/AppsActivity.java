@@ -18,8 +18,9 @@ public class AppsActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         LinearLayout root = Ui.screen(this);
-        root.addView(Ui.text(this, "Semua aplikasi", 26, Ui.TEKS, true));
+        root.addView(Ui.text(this, T.t("Semua aplikasi", "All apps"), 26, Ui.TEKS, true));
         ScrollView sv = new ScrollView(this);
         GridLayout g = new GridLayout(this);
         g.setColumnCount(6);
@@ -46,7 +47,7 @@ public class AppsActivity extends Activity {
             n.setEllipsize(TextUtils.TruncateAt.END);
             n.setPadding(0, Ui.dp(this, 6), 0, 0);
             t.addView(n);
-            if (Prefs.isLocked(this, e.pkg)) t.addView(Ui.text(this, "Kunci kuiz", 9, Ui.KUNING, true));
+            if (Prefs.isLocked(this, e.pkg)) t.addView(Ui.text(this, T.t("Kunci kuiz", "Quiz lock"), 9, Ui.KUNING, true));
             t.setOnClickListener(v -> Apps.open(this, e));
             GridLayout.LayoutParams p = new GridLayout.LayoutParams();
             p.width = Ui.dp(this, 128);

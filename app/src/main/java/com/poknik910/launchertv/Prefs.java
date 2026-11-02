@@ -188,8 +188,8 @@ final class Prefs {
 
     /** "Prasekolah", "Tahun 3", "Tingkatan 2". */
     static String level(int age) {
-        if (age <= 6) return "Prasekolah";
-        if (age <= 12) return "Tahun " + (age - 6);
-        return "Tingkatan " + Math.min(5, age - 12);
+        if (age <= 6) return T.t("Prasekolah", "Preschool");
+        if (age <= 12) return T.t("Tahun ", "Year ") + (age - 6);
+        return T.t("Tingkatan ", "Form ") + Math.min(5, age - 12);
     }
 }

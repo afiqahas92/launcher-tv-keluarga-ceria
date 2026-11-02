@@ -37,6 +37,7 @@ public class SetupActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         zoneOnly = getIntent().getBooleanExtra(EXTRA_ZONE_ONLY, false);
         LinearLayout root = Ui.hbox(this);
         root.setBackgroundColor(Ui.LATAR);
@@ -44,15 +45,26 @@ public class SetupActivity extends Activity {
         root.setPadding(dp(48), dp(36), dp(48), dp(24));
 
         LinearLayout left = Ui.vbox(this);
-        TextView k = Ui.text(this, "PERSEDIAAN PERTAMA", 12, Ui.PUDAR, true);
+        TextView k = Ui.text(this, T.t("PERSEDIAAN PERTAMA", "FIRST-TIME SETUP"), 12, Ui.PUDAR, true);
         k.setLetterSpacing(0.15f);
         left.addView(k);
-        TextView w = Ui.text(this, "Selamat datang ke Launcher TV Keluarga", 24, Ui.TEKS, true);
+        TextView w = Ui.text(this, T.t("Selamat datang ke Launcher TV Keluarga", "Welcome to Launcher TV Keluarga"), 24, Ui.TEKS, true);
         w.setPadding(0, dp(6), 0, dp(18));
         left.addView(w);
         steps = Ui.vbox(this);
         left.addView(steps);
-        TextView hak = Ui.text(this, Ui.HAK_MILIK, 11, Ui.PUDAR, false);
+        LinearLayout lang = Ui.hbox(this);
+        lang.setPadding(0, dp(22), 0, 0);
+        Button bm = Ui.button(this, "Bahasa Malaysia", !T.en());
+        bm.setTextSize(13);
+        bm.setOnClickListener(v -> { T.set(this, "ms"); recreate(); });
+        Button eng = Ui.button(this, "English", T.en());
+        eng.setTextSize(13);
+        eng.setOnClickListener(v -> { T.set(this, "en"); recreate(); });
+        lang.addView(bm);
+        lang.addView(eng, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 8, 0, 0, 0));
+        left.addView(lang);
+        TextView hak = Ui.text(this, Ui.hakMilik(), 11, Ui.PUDAR, false);
         hak.setPadding(0, dp(24), 0, 0);
         left.addView(hak);
         root.addView(left, new LinearLayout.LayoutParams(dp(250), ViewGroup.LayoutParams.MATCH_PARENT));
@@ -78,7 +90,7 @@ public class SetupActivity extends Activity {
 
     private void renderSteps() {
         steps.removeAllViews();
-        String[] s = {"Pilih zon waktu solat", "Cipta PIN admin", "Tambah profil anak", "Hidupkan Kunci Kuiz"};
+        String[] s = {T.t("Pilih zon waktu solat", "Choose prayer time zone"), T.t("Cipta PIN admin", "Create admin PIN"), T.t("Tambah profil anak", "Add child profile"), T.t("Hidupkan Kunci Kuiz", "Turn on Quiz Lock")};
         for (int i = 0; i < s.length; i++) {
             LinearLayout row = Ui.hbox(this);
             row.setPadding(0, dp(7), 0, dp(7));
@@ -99,8 +111,8 @@ public class SetupActivity extends Activity {
     private void showZone() {
         step = 0;
         renderSteps();
-        title.setText("Pilih zon waktu solat anda");
-        sub.setText("Waktu solat rasmi JAKIM e-Solat. Memuatkan senarai zon…");
+        title.setText(T.t("Pilih zon waktu solat anda", "Choose your prayer time zone"));
+        sub.setText(T.t("Waktu solat rasmi JAKIM e-Solat. Memuatkan senarai zon…", "Official JAKIM e-Solat prayer times. Loading zone list…"));
         body.removeAllViews();
         new Thread(() -> {
             JSONArray z = Solat.zones(this);
@@ -116,7 +128,7 @@ public class SetupActivity extends Activity {
         body.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         View first = null;
         if (z != null) {
-            sub.setText("Pilih kawasan tempat tinggal anda.");
+            sub.setText(T.t("Pilih kawasan tempat tinggal anda.", "Choose the area where you live."));
             for (int i = 0; i < z.length(); i++) {
                 JSONObject o = z.optJSONObject(i);
                 if (o == null) continue;
@@ -128,12 +140,12 @@ public class SetupActivity extends Activity {
                 l.addView(row);
             }
         } else {
-            sub.setText("Tiada internet. Pilih zon secara kasar (boleh ditukar kemudian di Panel Admin).");
+            sub.setText(T.t("Tiada internet. Pilih zon secara kasar (boleh ditukar kemudian di Panel Admin).", "No internet. Choose an approximate zone (you can change it later in the Admin Panel)."));
             for (String[] n : NEGERI) {
                 int count = Integer.parseInt(n[2]);
                 for (int i = 1; i <= count; i++) {
                     String code = n[0] + (i < 10 ? "0" : "") + i;
-                    View row = zoneRow(code, n[1], "Zon " + i);
+                    View row = zoneRow(code, n[1], T.t("Zon ", "Zone ") + i);
                     if (first == null) first = row;
                     l.addView(row);
                 }
@@ -187,14 +199,14 @@ public class SetupActivity extends Activity {
         step = 1;
         renderSteps();
         firstPin = null;
-        title.setText("Cipta PIN admin anda sendiri");
-        sub.setText("PIN ini untuk Ibu / Ayah: buka Panel Admin, matikan kuiz dan tonton tanpa soalan. Pilih 4 hingga 6 nombor yang anak-anak tidak tahu.");
+        title.setText(T.t("Cipta PIN admin anda sendiri", "Create your own admin PIN"));
+        sub.setText(T.t("PIN ini untuk Ibu / Ayah: buka Panel Admin, matikan kuiz dan tonton tanpa soalan. Pilih 4 hingga 6 nombor yang anak-anak tidak tahu.", "This PIN is for parents: open the Admin Panel, turn off the quiz and watch without questions. Choose 4 to 6 digits your children don't know."));
         body.removeAllViews();
         pad = new PinPad(this);
-        pad.setHint("Masukkan sekurang-kurangnya 4 nombor", false);
+        pad.setHint(T.t("Masukkan sekurang-kurangnya 4 nombor", "Enter at least 4 digits"), false);
         pad.setListener(this::onPin);
         body.addView(pad);
-        TextView note = Ui.text(this, "PIN disimpan dalam TV ini sahaja. Pembuat launcher dan orang lain yang memasangnya tidak tahu PIN anda.", 12, Ui.PUDAR, false);
+        TextView note = Ui.text(this, T.t("PIN disimpan dalam TV ini sahaja. Pembuat launcher dan orang lain yang memasangnya tidak tahu PIN anda.", "The PIN is stored on this TV only. The launcher's creator and other people who install it don't know your PIN."), 12, Ui.PUDAR, false);
         note.setPadding(0, dp(20), 0, 0);
         body.addView(note);
         pad.focusFirst();
@@ -212,16 +224,16 @@ public class SetupActivity extends Activity {
         if (firstPin == null) {
             firstPin = pin;
             pad.clear();
-            title.setText("Masukkan PIN sekali lagi");
-            sub.setText("Untuk pastikan PIN yang anda taip betul.");
-            pad.setHint("Taip PIN yang sama", false);
+            title.setText(T.t("Masukkan PIN sekali lagi", "Enter the PIN again"));
+            sub.setText(T.t("Untuk pastikan PIN yang anda taip betul.", "To make sure you typed the PIN correctly."));
+            pad.setHint(T.t("Taip PIN yang sama", "Type the same PIN"), false);
             return;
         }
         if (!firstPin.equals(pin)) {
             firstPin = null;
             pad.clear();
-            title.setText("Cipta PIN admin anda sendiri");
-            pad.setHint("PIN tidak sepadan. Sila cipta semula.", true);
+            title.setText(T.t("Cipta PIN admin anda sendiri", "Create your own admin PIN"));
+            pad.setHint(T.t("PIN tidak sepadan. Sila cipta semula.", "PINs don't match. Please create it again."), true);
             return;
         }
         Prefs.setPin(this, pin);
@@ -229,19 +241,19 @@ public class SetupActivity extends Activity {
     }
 
     private void showRecovery(String code) {
-        title.setText("PIN admin berjaya dicipta");
-        sub.setText("Anda boleh tukar PIN bila-bila masa di Panel Admin › Tukar PIN.");
+        title.setText(T.t("PIN admin berjaya dicipta", "Admin PIN created"));
+        sub.setText(T.t("Anda boleh tukar PIN bila-bila masa di Panel Admin › Tukar PIN.", "You can change the PIN anytime in Admin Panel › Change PIN."));
         body.removeAllViews();
         LinearLayout box = Ui.vbox(this);
         box.setBackground(Ui.outline(this, Ui.LATAR, Ui.KUNING, 1.5f, 16));
         box.setPadding(dp(22), dp(16), dp(22), dp(16));
-        box.addView(Ui.text(this, "KOD PEMULIHAN (jika lupa PIN)", 12, Ui.KUNING, true));
+        box.addView(Ui.text(this, T.t("KOD PEMULIHAN (jika lupa PIN)", "RECOVERY CODE (if you forget the PIN)"), 12, Ui.KUNING, true));
         TextView c = Ui.text(this, code, 38, Ui.TEKS, true);
         c.setLetterSpacing(0.12f);
         box.addView(c);
-        box.addView(Ui.text(this, "Tulis dan simpan di tempat selamat. Kod ini hanya dipaparkan sekali.", 13, 0xFFC9D2D0, false));
+        box.addView(Ui.text(this, T.t("Tulis dan simpan di tempat selamat. Kod ini hanya dipaparkan sekali.", "Write it down and keep it safe. This code is shown only once."), 13, 0xFFC9D2D0, false));
         body.addView(box);
-        Button ok = Ui.button(this, "Saya sudah simpan, teruskan", true);
+        Button ok = Ui.button(this, T.t("Saya sudah simpan, teruskan", "I've saved it, continue"), true);
         ok.setOnClickListener(v -> showChild());
         body.addView(ok, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 18, 0, 0));
         ok.requestFocus();
@@ -252,16 +264,16 @@ public class SetupActivity extends Activity {
     private void showChild() {
         step = 2;
         renderSteps();
-        title.setText("Tambah profil anak");
-        sub.setText("Setiap anak dapat soalan kuiz ikut umur (5 hingga 17 tahun). Boleh ditambah kemudian di Panel Admin.");
+        title.setText(T.t("Tambah profil anak", "Add child profile"));
+        sub.setText(T.t("Setiap anak dapat soalan kuiz ikut umur (5 hingga 17 tahun). Boleh ditambah kemudian di Panel Admin.", "Each child gets quiz questions for their age (5 to 17 years). You can add more later in the Admin Panel."));
         body.removeAllViews();
         TextView list = Ui.text(this, kidsText(), 15, Ui.TEKS, false);
         body.addView(list);
         LinearLayout btns = Ui.hbox(this);
         btns.setPadding(0, dp(18), 0, 0);
-        Button add = Ui.button(this, "+ Tambah anak", true);
+        Button add = Ui.button(this, T.t("+ Tambah anak", "+ Add child"), true);
         add.setOnClickListener(v -> startActivity(new Intent(this, AddChildActivity.class)));
-        Button next = Ui.button(this, "Teruskan", false);
+        Button next = Ui.button(this, T.t("Teruskan", "Continue"), false);
         next.setOnClickListener(v -> showService());
         btns.addView(add);
         btns.addView(next, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 12, 0, 0, 0));
@@ -271,8 +283,8 @@ public class SetupActivity extends Activity {
 
     private String kidsText() {
         StringBuilder b = new StringBuilder();
-        for (Prefs.Child k : Prefs.children(this)) b.append("• ").append(k.name).append(" · ").append(k.age).append(" tahun\n");
-        return b.length() == 0 ? "Belum ada profil anak." : b.toString();
+        for (Prefs.Child k : Prefs.children(this)) b.append("• ").append(k.name).append(" · ").append(k.age).append(T.t(" tahun\n", " years old\n"));
+        return b.length() == 0 ? T.t("Belum ada profil anak.", "No child profiles yet.") : b.toString();
     }
 
     @Override
@@ -287,19 +299,19 @@ public class SetupActivity extends Activity {
     private void showService() {
         step = 3;
         renderSteps();
-        title.setText("Hidupkan Kunci Kuiz");
+        title.setText(T.t("Hidupkan Kunci Kuiz", "Turn on Quiz Lock"));
         boolean on = KunciService.running();
-        sub.setText(on ? "Servis sudah HIDUP. Semuanya siap!"
-                : "Supaya anak tidak boleh mengelak kuiz (contohnya buka YouTube dengan suara atau butang remote), hidupkan servis ini. Ia juga membolehkan butang Home dan TV tutup sendiri berfungsi.");
+        sub.setText(on ? T.t("Servis sudah HIDUP. Semuanya siap!", "The service is ON. All done!")
+                : T.t("Supaya anak tidak boleh mengelak kuiz (contohnya buka YouTube dengan suara atau butang remote), hidupkan servis ini. Ia juga membolehkan butang Home dan TV tutup sendiri berfungsi.", "So children can't skip the quiz (for example by opening YouTube with voice or a remote button), turn on this service. It also makes the Home button and TV auto-off work."));
         body.removeAllViews();
         if (!on) {
-            TextView how = Ui.text(this, "1. Tekan \"Buka Kebolehcapaian\" di bawah\n2. Pilih \"Launcher TV Keluarga: Kunci Kuiz\"\n3. Hidupkan, kemudian tekan Back untuk kembali ke sini\n\nJika TV anda tidak menunjukkan pilihan ini, lihat panduan di GitHub (arahan ADB).", 14, Ui.TEKS, false);
+            TextView how = Ui.text(this, T.t("1. Tekan \"Buka Kebolehcapaian\" di bawah\n2. Pilih \"Launcher TV Keluarga: Kunci Kuiz\"\n3. Hidupkan, kemudian tekan Back untuk kembali ke sini\n\nJika TV anda tidak menunjukkan pilihan ini, lihat panduan di GitHub (arahan ADB).", "1. Press \"Open Accessibility\" below\n2. Choose \"Launcher TV Keluarga: Kunci Kuiz\"\n3. Turn it on, then press Back to return here\n\nIf your TV doesn't show this option, see the guide on GitHub (ADB instructions)."), 14, Ui.TEKS, false);
             how.setLineSpacing(0, 1.2f);
             body.addView(how);
         }
         LinearLayout btns = Ui.hbox(this);
         btns.setPadding(0, dp(18), 0, 0);
-        Button open = Ui.button(this, "Buka Kebolehcapaian", !on);
+        Button open = Ui.button(this, T.t("Buka Kebolehcapaian", "Open Accessibility"), !on);
         open.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
@@ -307,7 +319,7 @@ public class SetupActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_SETTINGS));
             }
         });
-        Button done = Ui.button(this, on ? "Siap, ke home screen" : "Langkau buat masa ini", on);
+        Button done = Ui.button(this, on ? T.t("Siap, ke home screen", "Done, go to home screen") : T.t("Langkau buat masa ini", "Skip for now"), on);
         done.setOnClickListener(v -> {
             Prefs.putBool(this, "setupDone", true);
             finish();

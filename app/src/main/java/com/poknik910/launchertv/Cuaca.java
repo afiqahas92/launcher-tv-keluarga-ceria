@@ -64,25 +64,25 @@ final class Cuaca {
     }
 
     static String keterangan(int kod) {
-        if (kod == 0) return "Cerah";
-        if (kod <= 2) return "Sedikit berawan";
-        if (kod == 3) return "Mendung";
-        if (kod == 45 || kod == 48) return "Berkabus";
-        if (kod >= 51 && kod <= 57) return "Hujan renyai";
-        if (kod >= 61 && kod <= 63) return "Hujan";
-        if (kod >= 64 && kod <= 67) return "Hujan lebat";
-        if (kod >= 80 && kod <= 82) return "Hujan lebat";
-        if (kod >= 95) return "Ribut petir";
-        return "Berawan";
+        if (kod == 0) return T.t("Cerah", "Clear");
+        if (kod <= 2) return T.t("Sedikit berawan", "Partly cloudy");
+        if (kod == 3) return T.t("Mendung", "Overcast");
+        if (kod == 45 || kod == 48) return T.t("Berkabus", "Foggy");
+        if (kod >= 51 && kod <= 57) return T.t("Hujan renyai", "Drizzle");
+        if (kod >= 61 && kod <= 63) return T.t("Hujan", "Rain");
+        if (kod >= 64 && kod <= 67) return T.t("Hujan lebat", "Heavy rain");
+        if (kod >= 80 && kod <= 82) return T.t("Hujan lebat", "Heavy rain");
+        if (kod >= 95) return T.t("Ribut petir", "Thunderstorm");
+        return T.t("Berawan", "Cloudy");
     }
 
     static String aqiLabel(int aqi) {
         if (aqi < 0) return "";
-        if (aqi <= 50) return "Baik";
-        if (aqi <= 100) return "Sederhana";
-        if (aqi <= 150) return "Tidak sihat (sensitif)";
-        if (aqi <= 200) return "Tidak sihat";
-        return "Sangat tidak sihat";
+        if (aqi <= 50) return T.t("Baik", "Good");
+        if (aqi <= 100) return T.t("Sederhana", "Moderate");
+        if (aqi <= 150) return T.t("Tidak sihat (sensitif)", "Unhealthy (sensitive)");
+        if (aqi <= 200) return T.t("Tidak sihat", "Unhealthy");
+        return T.t("Sangat tidak sihat", "Very unhealthy");
     }
 
     static int aqiColor(int aqi) {

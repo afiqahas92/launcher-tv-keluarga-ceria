@@ -1,3 +1,8 @@
+Versi 1.0.2
+
+- Baru: pilihan bahasa **Bahasa Malaysia / English**. Pilih semasa persediaan pertama, atau tukar di Tetapan › Bahasa / Language.
+- Hadis dan ayat harian kini ada terjemahan English. Soalan kuiz kekal ikut sukatan sekolah Malaysia.
+
 Versi 1.0.1
 
 - Baru: **Buang iklan & bloatware** (Tetapan › Buang iklan & bloatware). Senarai aplikasi iklan yang dijumpai di TV anda, dengan butang terus ke Tetapan TV untuk melumpuhkannya. Boleh dipulihkan bila-bila masa.

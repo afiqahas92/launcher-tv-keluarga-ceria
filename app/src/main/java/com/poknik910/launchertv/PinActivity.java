@@ -31,22 +31,23 @@ public class PinActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         then = getIntent().getStringExtra(EXTRA_THEN);
         if (then == null) then = THEN_RESULT;
         creating = THEN_CREATE.equals(then);
 
         LinearLayout root = Ui.screen(this);
         root.setPadding(Ui.dp(this, 64), Ui.dp(this, 48), Ui.dp(this, 64), Ui.dp(this, 32));
-        title = Ui.text(this, creating ? "Cipta PIN admin baru" : "Masukkan PIN admin", 28, Ui.TEKS, true);
+        title = Ui.text(this, creating ? T.t("Cipta PIN admin baru", "Create a new admin PIN") : T.t("Masukkan PIN admin", "Enter admin PIN"), 28, Ui.TEKS, true);
         root.addView(title);
-        sub = Ui.text(this, creating ? "Pilih 4 hingga 6 nombor yang anak-anak tidak tahu." : "Untuk Ibu / Ayah sahaja.", 15, 0xFFC9D2D0, false);
+        sub = Ui.text(this, creating ? T.t("Pilih 4 hingga 6 nombor yang anak-anak tidak tahu.", "Choose 4 to 6 digits your children don't know.") : T.t("Untuk Ibu / Ayah sahaja.", "For parents only."), 15, 0xFFC9D2D0, false);
         sub.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 24));
         root.addView(sub);
         pad = new PinPad(this);
         pad.setListener(this::onPin);
         root.addView(pad);
         if (!creating) {
-            Button lupa = Ui.button(this, "Lupa PIN?", false);
+            Button lupa = Ui.button(this, T.t("Lupa PIN?", "Forgot PIN?"), false);
             lupa.setOnClickListener(v -> recover());
             root.addView(lupa, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 24, 0, 0));
         }
@@ -67,30 +68,30 @@ public class PinActivity extends Activity {
             if (firstPin == null) {
                 firstPin = pin;
                 pad.clear();
-                title.setText("Masukkan PIN sekali lagi");
-                pad.setHint("Untuk pastikan PIN betul", false);
+                title.setText(T.t("Masukkan PIN sekali lagi", "Enter the PIN again"));
+                pad.setHint(T.t("Untuk pastikan PIN betul", "To make sure the PIN is correct"), false);
                 return;
             }
             if (!firstPin.equals(pin)) {
                 firstPin = null;
                 pad.clear();
-                title.setText("Cipta PIN admin baru");
-                pad.setHint("PIN tidak sepadan. Sila cipta semula.", true);
+                title.setText(T.t("Cipta PIN admin baru", "Create a new admin PIN"));
+                pad.setHint(T.t("PIN tidak sepadan. Sila cipta semula.", "PINs don't match. Please create it again."), true);
                 return;
             }
             Prefs.setPin(this, pin);
             String code = Prefs.newRecoveryCode(this);
             new AlertDialog.Builder(this)
-                    .setTitle("PIN baru disimpan")
-                    .setMessage("Kod pemulihan baru anda:\n\n" + code + "\n\nTulis dan simpan di tempat selamat.")
-                    .setPositiveButton("Saya sudah simpan", (d, w) -> { setResult(RESULT_OK); finish(); })
+                    .setTitle(T.t("PIN baru disimpan", "New PIN saved"))
+                    .setMessage(T.t("Kod pemulihan baru anda:\n\n", "Your new recovery code:\n\n") + code + T.t("\n\nTulis dan simpan di tempat selamat.", "\n\nWrite it down and keep it somewhere safe."))
+                    .setPositiveButton(T.t("Saya sudah simpan", "I've saved it"), (d, w) -> { setResult(RESULT_OK); finish(); })
                     .setCancelable(false)
                     .show();
             return;
         }
         if (!Prefs.checkPin(this, pin)) {
             pad.clear();
-            pad.setHint("PIN salah. Cuba lagi.", true);
+            pad.setHint(T.t("PIN salah. Cuba lagi.", "Wrong PIN. Try again."), true);
             return;
         }
         switch (then) {
@@ -116,19 +117,19 @@ public class PinActivity extends Activity {
     private void recover() {
         EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
-        input.setHint("Contoh: 7K2M-9QXA");
+        input.setHint(T.t("Contoh: 7K2M-9QXA", "Example: 7K2M-9QXA"));
         new AlertDialog.Builder(this)
-                .setTitle("Masukkan kod pemulihan")
+                .setTitle(T.t("Masukkan kod pemulihan", "Enter recovery code"))
                 .setView(input)
-                .setPositiveButton("Sahkan", (d, w) -> {
+                .setPositiveButton(T.t("Sahkan", "Confirm"), (d, w) -> {
                     if (Prefs.checkRecovery(this, input.getText().toString())) {
                         startActivity(new Intent(this, PinActivity.class).putExtra(EXTRA_THEN, THEN_CREATE));
                         finish();
                     } else {
-                        pad.setHint("Kod pemulihan salah.", true);
+                        pad.setHint(T.t("Kod pemulihan salah.", "Wrong recovery code."), true);
                     }
                 })
-                .setNegativeButton("Batal", null)
+                .setNegativeButton(T.t("Batal", "Cancel"), null)
                 .show();
     }
 }

@@ -40,6 +40,7 @@ public class QuizActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         child = Prefs.child(this, getIntent().getStringExtra(EXTRA_CHILD));
         pkg = getIntent().getStringExtra(EXTRA_PKG);
         if (child == null) { finish(); return; }
@@ -59,9 +60,9 @@ public class QuizActivity extends Activity {
 
         LinearLayout head = Ui.hbox(this);
         String group = Prefs.lockGroup(this, pkg);
-        head.addView(Ui.text(this, "Dapatkan " + pass + " betul daripada " + total + " untuk buka " + (group == null ? "aplikasi" : group), 17, Ui.TEKS, true));
+        head.addView(Ui.text(this, T.t("Dapatkan ", "Get ") + pass + T.t(" betul daripada ", " correct out of ") + total + T.t(" untuk buka ", " to open ") + (group == null ? "aplikasi" : group), 17, Ui.TEKS, true));
         head.addView(Ui.grow(this));
-        head.addView(pill(child.name + " · " + child.age + " tahun · " + Prefs.level(child.age), Ui.KAD, Ui.TEKS));
+        head.addView(pill(child.name + " · " + child.age + T.t(" tahun · ", " years old · ") + Prefs.level(child.age), Ui.KAD, Ui.TEKS));
         root.addView(head);
 
         bar = new FrameLayout(this);
@@ -78,7 +79,7 @@ public class QuizActivity extends Activity {
         chips.addView(chipNo);
         chips.addView(chipBetul, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 8, 0, 0, 0));
         chips.addView(chipSalah, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 8, 0, 0, 0));
-        chips.addView(pill("Lulus: " + pass + " betul", Ui.KAD, Ui.PUDAR), Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 8, 0, 0, 0));
+        chips.addView(pill(T.t("Lulus: ", "Pass: ") + pass + T.t(" betul", " correct"), Ui.KAD, Ui.PUDAR), Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 8, 0, 0, 0));
         root.addView(chips);
 
         subjekRow = Ui.hbox(this);
@@ -111,11 +112,11 @@ public class QuizActivity extends Activity {
         }
         root.addView(grid, Ui.lpm(this, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, -5, 6, -5, 0));
 
-        msg = Ui.text(this, "Pilih jawapan dengan remote, tekan OK", 15, Ui.PUDAR, true);
+        msg = Ui.text(this, T.t("Pilih jawapan dengan remote, tekan OK", "Choose an answer with the remote, press OK"), 15, Ui.PUDAR, true);
         msg.setPadding(0, dp(10), 0, 0);
         root.addView(msg);
 
-        home = Ui.button(this, "Kembali ke home", false);
+        home = Ui.button(this, T.t("Kembali ke home", "Back to home"), false);
         home.setVisibility(View.GONE);
         home.setOnClickListener(v -> goHome());
         root.addView(home, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 12, 0, 0));
@@ -132,9 +133,9 @@ public class QuizActivity extends Activity {
     private void show() {
         cur = bank.get(n);
         busy = false;
-        chipNo.setText("Soalan " + n + " / " + total);
-        chipBetul.setText("Betul " + betul);
-        chipSalah.setText("Salah " + salah + " / " + maxWrong + " dibenarkan");
+        chipNo.setText(T.t("Soalan ", "Question ") + n + " / " + total);
+        chipBetul.setText(T.t("Betul ", "Correct ") + betul);
+        chipSalah.setText(T.t("Salah ", "Wrong ") + salah + " / " + maxWrong + T.t(" dibenarkan", " allowed"));
         chipSalah.setBackground(Ui.round(this, salah >= maxWrong - 1 && maxWrong > 0 ? 0xFF4A2420 : Ui.KAD, 999));
         bar.post(() -> {
             FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) fill.getLayoutParams();
@@ -142,12 +143,12 @@ public class QuizActivity extends Activity {
             fill.setLayoutParams(p);
         });
         subjekRow.removeAllViews();
-        int now = (n - 1) % Soalan.NAMA_SUBJEK.length;
-        TextView lbl = Ui.text(this, "Subjek bergilir:", 11, Ui.PUDAR, false);
+        int now = (n - 1) % Soalan.JUMLAH_SUBJEK;
+        TextView lbl = Ui.text(this, T.t("Subjek bergilir:", "Rotating subjects:"), 11, Ui.PUDAR, false);
         lbl.setPadding(0, 0, dp(6), 0);
         subjekRow.addView(lbl);
-        for (int i = 0; i < Soalan.NAMA_SUBJEK.length; i++) {
-            TextView t = Ui.text(this, Soalan.NAMA_SUBJEK[i], 11, i == now ? Ui.GELAP : Ui.PUDAR, true);
+        for (int i = 0; i < Soalan.JUMLAH_SUBJEK; i++) {
+            TextView t = Ui.text(this, Soalan.namaSubjekKe(i), 11, i == now ? Ui.GELAP : Ui.PUDAR, true);
             t.setBackground(i == now ? Ui.round(this, Ui.KUNING, 999) : Ui.outline(this, 0, Ui.GARIS, 1, 999));
             t.setPadding(dp(10), dp(4), dp(10), dp(4));
             subjekRow.addView(t, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 6, 0));
@@ -160,7 +161,7 @@ public class QuizActivity extends Activity {
             btn[i].setBackground(Ui.focusable(this, Ui.KAD, Ui.KAD2, 16));
             btn[i].setTextColor(Ui.TEKS);
         }
-        msg.setText("Pilih jawapan dengan remote, tekan OK");
+        msg.setText(T.t("Pilih jawapan dengan remote, tekan OK", "Choose an answer with the remote, press OK"));
         msg.setTextColor(Ui.PUDAR);
         btn[0].requestFocus();
     }
@@ -173,12 +174,12 @@ public class QuizActivity extends Activity {
         btn[cur.jawapan].setTextColor(Ui.GELAP);
         if (right) {
             betul++;
-            msg.setText("Betul!");
+            msg.setText(T.t("Betul!", "Correct!"));
             msg.setTextColor(Ui.HIJAU);
         } else {
             salah++;
             btn[k].setBackground(Ui.outline(this, Ui.KAD, 0xFFE86A5C, 3, 16));
-            msg.setText("Salah. Jawapan betul ditanda hijau.");
+            msg.setText(T.t("Salah. Jawapan betul ditanda hijau.", "Wrong. The correct answer is marked green."));
             msg.setTextColor(Ui.MERAH);
         }
         h.postDelayed(() -> {
@@ -196,8 +197,8 @@ public class QuizActivity extends Activity {
         selesai = true;
         int min = Prefs.rewardMinutes(this);
         Prefs.putLng(this, "unlockUntil", System.currentTimeMillis() + min * 60_000L);
-        soalan.setText("Tahniah, " + child.name + "! Lulus " + betul + "/" + total);
-        msg.setText("Boleh menonton selama " + min + " minit.");
+        soalan.setText(T.t("Tahniah, ", "Congratulations, ") + child.name + T.t("! Lulus ", "! Passed ") + betul + "/" + total);
+        msg.setText(T.t("Boleh menonton selama ", "You can watch for ") + min + T.t(" minit.", " minutes."));
         msg.setTextColor(Ui.HIJAU);
         grid.setVisibility(View.GONE);
         h.postDelayed(() -> {
@@ -210,8 +211,8 @@ public class QuizActivity extends Activity {
         selesai = true;
         child.failUntil = System.currentTimeMillis() + GAGAL_TUNGGU_MS;
         Prefs.updateChild(this, child);
-        soalan.setText("Belum lulus kali ini (" + betul + " betul)");
-        msg.setText("Jangan putus asa! Cuba lagi selepas 15 minit.");
+        soalan.setText(T.t("Belum lulus kali ini (", "Not passed this time (") + betul + T.t(" betul)", " correct)"));
+        msg.setText(T.t("Jangan putus asa! Cuba lagi selepas 15 minit.", "Don't give up! Try again in 15 minutes."));
         msg.setTextColor(Ui.MERAH);
         grid.setVisibility(View.GONE);
         home.setVisibility(View.VISIBLE);

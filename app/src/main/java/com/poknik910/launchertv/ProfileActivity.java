@@ -24,15 +24,16 @@ public class ProfileActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         pkg = getIntent().getStringExtra(EXTRA_PKG);
         LinearLayout root = Ui.screen(this);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(Ui.dp(this, 48), Ui.dp(this, 48), Ui.dp(this, 48), Ui.dp(this, 24));
         String group = Prefs.lockGroup(this, pkg);
-        TextView top = Ui.text(this, "MEMBUKA " + (group == null ? "APLIKASI" : group.toUpperCase()), 13, Ui.PUDAR, true);
+        TextView top = Ui.text(this, T.t("MEMBUKA ", "OPENING ") + (group == null ? "APLIKASI" : group.toUpperCase()), 13, Ui.PUDAR, true);
         top.setLetterSpacing(0.15f);
         root.addView(top);
-        root.addView(Ui.text(this, "Siapa yang menonton?", 34, Ui.TEKS, true));
+        root.addView(Ui.text(this, T.t("Siapa yang menonton?", "Who's watching?"), 34, Ui.TEKS, true));
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setPadding(0, Ui.dp(this, 32), 0, Ui.dp(this, 16));
         hs.setClipToPadding(false);
@@ -72,13 +73,13 @@ public class ProfileActivity extends Activity {
         int i = 0;
         for (Prefs.Child k : kids) {
             int warna = WARNA[i++ % WARNA.length];
-            View t = tile(k.name.substring(0, 1).toUpperCase(), k.name, k.age + " tahun · " + Prefs.level(k.age), warna, v -> pickChild(k));
+            View t = tile(k.name.substring(0, 1).toUpperCase(), k.name, k.age + T.t(" tahun · ", " years old · ") + Prefs.level(k.age), warna, v -> pickChild(k));
             if (first == null) first = t;
             row.addView(t);
         }
-        row.addView(tile("+", "Tambah", "Anak baru", Ui.KAD2, v -> startActivity(new Intent(this, PinActivity.class)
+        row.addView(tile("+", T.t("Tambah", "Add"), T.t("Anak baru", "New child"), Ui.KAD2, v -> startActivity(new Intent(this, PinActivity.class)
                 .putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_ADD_CHILD))));
-        View admin = tile("I", "Ibu / Ayah", "Admin · tanpa kuiz", Ui.KUNING, v -> {
+        View admin = tile("I", T.t("Ibu / Ayah", "Parent"), T.t("Admin · tanpa kuiz", "Admin · no quiz"), Ui.KUNING, v -> {
             startActivity(new Intent(this, PinActivity.class)
                     .putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_WATCH)
                     .putExtra(PinActivity.EXTRA_PKG, pkg));
@@ -86,14 +87,14 @@ public class ProfileActivity extends Activity {
         });
         row.addView(admin);
         (first != null ? first : admin).requestFocus();
-        msg.setText(kids.isEmpty() ? "Belum ada profil anak. Tekan \"Tambah\" untuk menambah anak (perlu PIN admin)." : "");
+        msg.setText(kids.isEmpty() ? T.t("Belum ada profil anak. Tekan \"Tambah\" untuk menambah anak (perlu PIN admin).", "No child profiles yet. Press \"Add\" to add a child (admin PIN required).") : "");
     }
 
     private void pickChild(Prefs.Child k) {
         long now = System.currentTimeMillis();
         if (k.failUntil > now) {
             long min = (k.failUntil - now) / 60000L + 1;
-            msg.setText(k.name + " boleh cuba kuiz lagi dalam " + min + " minit.");
+            msg.setText(k.name + T.t(" boleh cuba kuiz lagi dalam ", " can try the quiz again in ") + min + T.t(" minit.", " minutes."));
             return;
         }
         startActivity(new Intent(this, QuizActivity.class)

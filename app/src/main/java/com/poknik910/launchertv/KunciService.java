@@ -54,6 +54,7 @@ public class KunciService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         instance = this;
+        T.load(this);
         if (SystemClock.elapsedRealtime() < BOOT_GRACE_MS) goHome();
         h.post(timer);
     }
@@ -115,7 +116,7 @@ public class KunciService extends AccessibilityService {
                     long left = Prefs.lng(KunciService.this, "unlockUntil", 0) - System.currentTimeMillis();
                     if (left > 0 && left <= 5 * 60_000L && !warned) {
                         warned = true;
-                        Toast.makeText(KunciService.this, "Masa tonton tinggal 5 minit", Toast.LENGTH_LONG).show();
+                        Toast.makeText(KunciService.this, T.t("Masa tonton tinggal 5 minit", "5 minutes of watch time left"), Toast.LENGTH_LONG).show();
                     }
                     if (left <= 0) checkLock();
                 }

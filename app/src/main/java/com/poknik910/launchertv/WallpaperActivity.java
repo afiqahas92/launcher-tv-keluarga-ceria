@@ -35,6 +35,7 @@ public class WallpaperActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         pin = String.valueOf(1000 + new SecureRandom().nextInt(9000));
         String ip = ip();
         String url = ip == null ? null : "http://" + ip + ":8080/?pin=" + pin;
@@ -42,10 +43,10 @@ public class WallpaperActivity extends Activity {
         LinearLayout root = Ui.screen(this);
         root.setPadding(dp(44), dp(28), dp(44), dp(18));
         LinearLayout head = Ui.hbox(this);
-        head.addView(Ui.text(this, "Tetapan / ", 15, Ui.PUDAR, false));
-        head.addView(Ui.text(this, "Tukar wallpaper & azan", 24, Ui.TEKS, true));
+        head.addView(Ui.text(this, T.t("Tetapan / ", "Settings / "), 15, Ui.PUDAR, false));
+        head.addView(Ui.text(this, T.t("Tukar wallpaper & azan", "Change wallpaper & azan"), 24, Ui.TEKS, true));
         head.addView(Ui.grow(this));
-        head.addView(Ui.text(this, Ui.HAK_MILIK, 12, Ui.PUDAR, false));
+        head.addView(Ui.text(this, Ui.hakMilik(), 12, Ui.PUDAR, false));
         root.addView(head);
 
         LinearLayout cols = Ui.hbox(this);
@@ -55,14 +56,14 @@ public class WallpaperActivity extends Activity {
 
         // Langkah
         LinearLayout steps = Ui.vbox(this);
-        steps.addView(stepRow("1", "Pastikan telefon guna Wi-Fi yang sama dengan TV"));
-        steps.addView(stepRow("2", "Buka kamera telefon dan imbas kod QR ini"));
-        steps.addView(stepRow("3", "Pilih gambar dari galeri dan tekan Hantar ke TV"));
-        TextView priv = Ui.text(this, "Gambar hanya dihantar terus ke TV dalam rumah anda. Tiada apa dimuat naik ke internet.", 12, 0xFFC4CDD6, false);
+        steps.addView(stepRow("1", T.t("Pastikan telefon guna Wi-Fi yang sama dengan TV", "Make sure your phone is on the same Wi-Fi as the TV")));
+        steps.addView(stepRow("2", T.t("Buka kamera telefon dan imbas kod QR ini", "Open your phone camera and scan this QR code")));
+        steps.addView(stepRow("3", T.t("Pilih gambar dari galeri dan tekan Hantar ke TV", "Choose photos from the gallery and press Send to TV")));
+        TextView priv = Ui.text(this, T.t("Gambar hanya dihantar terus ke TV dalam rumah anda. Tiada apa dimuat naik ke internet.", "Photos are sent directly to the TV in your home. Nothing is uploaded to the internet."), 12, 0xFFC4CDD6, false);
         priv.setBackground(Ui.round(this, 0xFF1B2630, 12));
         priv.setPadding(dp(14), dp(10), dp(14), dp(10));
         steps.addView(priv, Ui.lpm(this, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 14, 0, 8));
-        TextView hub = Ui.text(this, Ui.HUBUNGI, 12, 0xFFC4CDD6, false);
+        TextView hub = Ui.text(this, Ui.hubungi(), 12, 0xFFC4CDD6, false);
         hub.setBackground(Ui.outline(this, 0, 0xFF2E3C49, 1, 12));
         hub.setPadding(dp(14), dp(10), dp(14), dp(10));
         steps.addView(hub);
@@ -76,9 +77,9 @@ public class WallpaperActivity extends Activity {
         qrImg.setPadding(dp(12), dp(12), dp(12), dp(12));
         if (url != null) qrImg.setImageBitmap(qr(url, 600));
         qr.addView(qrImg, new LinearLayout.LayoutParams(dp(210), dp(210)));
-        qr.addView(Ui.text(this, url == null ? "TV tidak bersambung ke Wi-Fi" : "Atau taip di pelayar telefon:", 12, Ui.PUDAR, false));
+        qr.addView(Ui.text(this, url == null ? T.t("TV tidak bersambung ke Wi-Fi", "TV is not connected to Wi-Fi") : T.t("Atau taip di pelayar telefon:", "Or type in your phone's browser:"), 12, Ui.PUDAR, false));
         if (ip != null) qr.addView(Ui.text(this, ip + ":8080", 18, Ui.TEKS, true));
-        TextView pinTv = Ui.text(this, "Kod PIN: " + pin, 16, Ui.KUNING, true);
+        TextView pinTv = Ui.text(this, T.t("Kod PIN: ", "PIN code: ") + pin, 16, Ui.KUNING, true);
         pinTv.setBackground(Ui.round(this, 0xFF1B2630, 999));
         pinTv.setPadding(dp(16), dp(6), dp(16), dp(6));
         qr.addView(pinTv, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 8, 0, 0));
@@ -98,7 +99,7 @@ public class WallpaperActivity extends Activity {
         slaid.setPadding(dp(14), dp(10), dp(14), dp(10));
         slaid.setFocusable(true);
         slaid.setClickable(true);
-        slaid.addView(Ui.text(this, "Tayangan slaid wallpaper", 14, Ui.TEKS, false), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        slaid.addView(Ui.text(this, T.t("Tayangan slaid wallpaper", "Wallpaper slideshow"), 14, Ui.TEKS, false), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         slaidVal = Ui.text(this, "", 14, Ui.KUNING, true);
         slaid.addView(slaidVal);
         slaid.setOnClickListener(v -> {
@@ -109,15 +110,15 @@ public class WallpaperActivity extends Activity {
         azanStatus = Ui.text(this, "", 13, Ui.PUDAR, false);
         azanStatus.setPadding(0, dp(10), 0, dp(6));
         right.addView(azanStatus);
-        Button clear = Ui.button(this, "Padam semua gambar", false);
+        Button clear = Ui.button(this, T.t("Padam semua gambar", "Delete all photos"), false);
         clear.setTextSize(14);
         clear.setOnClickListener(v -> new AlertDialog.Builder(this)
-                .setMessage("Padam semua gambar wallpaper dari TV ini?")
-                .setPositiveButton("Padam", (d, w) -> {
+                .setMessage(T.t("Padam semua gambar wallpaper dari TV ini?", "Delete all wallpaper photos from this TV?"))
+                .setPositiveButton(T.t("Padam", "Delete"), (d, w) -> {
                     for (File f : Wallpaper.all(this)) f.delete();
                     refresh();
                 })
-                .setNegativeButton("Batal", null).show());
+                .setNegativeButton(T.t("Batal", "Cancel"), null).show());
         right.addView(clear, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 4, 0, 0));
         cols.addView(right, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -130,7 +131,7 @@ public class WallpaperActivity extends Activity {
         try {
             server.start();
         } catch (Exception e) {
-            received.setText("Pelayan tidak dapat dimulakan: " + e.getMessage());
+            received.setText(T.t("Pelayan tidak dapat dimulakan: ", "Server could not start: ") + e.getMessage());
         }
     }
 
@@ -151,12 +152,12 @@ public class WallpaperActivity extends Activity {
     }
 
     private void paintSlaid() {
-        slaidVal.setText(Prefs.bool(this, "slaid", true) ? "Setiap 1 jam" : "Mati");
+        slaidVal.setText(Prefs.bool(this, "slaid", true) ? T.t("Setiap 1 jam", "Every hour") : T.t("Mati", "Off"));
     }
 
     private void refresh() {
         List<File> all = Wallpaper.all(this);
-        received.setText("GAMBAR DITERIMA (" + all.size() + ")");
+        received.setText(T.t("GAMBAR DITERIMA (", "PHOTOS RECEIVED (") + all.size() + ")");
         thumbs.removeAllViews();
         File cur = Wallpaper.current(this);
         int start = Math.max(0, all.size() - 6);
@@ -181,15 +182,15 @@ public class WallpaperActivity extends Activity {
             thumbs.addView(iv, p);
         }
         if (all.isEmpty()) {
-            TextView t = Ui.text(this, "Menunggu gambar dari telefon…", 13, Ui.PUDAR, false);
+            TextView t = Ui.text(this, T.t("Menunggu gambar dari telefon…", "Waiting for photos from your phone…"), 13, Ui.PUDAR, false);
             t.setGravity(Gravity.CENTER);
             t.setBackground(Ui.outline(this, 0, 0xFF2E3C49, 2, 12));
             t.setPadding(dp(16), dp(26), dp(16), dp(26));
             thumbs.addView(t);
         }
         boolean a1 = AzanActivity.file(this, false).exists(), a2 = AzanActivity.file(this, true).exists();
-        azanStatus.setText("Fail azan: " + (a1 ? "ada" : "belum ada") + " · Azan Subuh: " + (a2 ? "ada" : "guna azan biasa")
-                + "\n(Hantar fail MP3 azan dari halaman yang sama di telefon)");
+        azanStatus.setText(T.t("Fail azan: ", "Azan file: ") + (a1 ? T.t("ada", "available") : T.t("belum ada", "not yet")) + T.t(" · Azan Subuh: ", " · Fajr azan: ") + (a2 ? T.t("ada", "available") : T.t("guna azan biasa", "uses normal azan"))
+                + T.t("\n(Hantar fail MP3 azan dari halaman yang sama di telefon)", "\n(Send the azan MP3 from the same page on your phone)"));
     }
 
     private Bitmap thumb(File f) {

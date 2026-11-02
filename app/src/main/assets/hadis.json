@@ -3,48 +3,64 @@
     "ar": "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
     "ms": "Sesungguhnya setiap amalan itu bergantung kepada niat, dan setiap orang akan mendapat apa yang diniatkannya.",
     "rujukan": "Riwayat al-Bukhari (no. 1) dan Muslim (no. 1907)",
-    "status": "Sahih"
+    "status": "Sahih",
+    "en": "Actions are judged by intentions, and every person will get what they intended.",
+    "rujukan_en": "Narrated by al-Bukhari (no. 1) and Muslim (no. 1907)"
   },
   {
     "ar": "لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",
     "ms": "Tidak sempurna iman seseorang kamu sehingga dia mengasihi saudaranya sebagaimana dia mengasihi dirinya sendiri.",
     "rujukan": "Riwayat al-Bukhari (no. 13) dan Muslim (no. 45)",
-    "status": "Sahih"
+    "status": "Sahih",
+    "en": "None of you truly believes until he loves for his brother what he loves for himself.",
+    "rujukan_en": "Narrated by al-Bukhari (no. 13) and Muslim (no. 45)"
   },
   {
     "ar": "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ",
     "ms": "Sesiapa yang beriman kepada Allah dan hari akhirat, hendaklah dia berkata yang baik atau diam.",
     "rujukan": "Riwayat al-Bukhari (no. 6018) dan Muslim (no. 47)",
-    "status": "Sahih"
+    "status": "Sahih",
+    "en": "Whoever believes in Allah and the Last Day, let him speak good or remain silent.",
+    "rujukan_en": "Narrated by al-Bukhari (no. 6018) and Muslim (no. 47)"
   },
   {
     "ar": "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ",
     "ms": "Seorang Muslim ialah orang yang orang Muslim lain selamat daripada lidah dan tangannya.",
     "rujukan": "Riwayat al-Bukhari (no. 10) dan Muslim (no. 40)",
-    "status": "Sahih"
+    "status": "Sahih",
+    "en": "A Muslim is the one from whose tongue and hand other Muslims are safe.",
+    "rujukan_en": "Narrated by al-Bukhari (no. 10) and Muslim (no. 40)"
   },
   {
     "ar": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
     "ms": "Sebaik-baik kamu ialah orang yang mempelajari al-Quran dan mengajarkannya.",
     "rujukan": "Riwayat al-Bukhari (no. 5027)",
-    "status": "Sahih"
+    "status": "Sahih",
+    "en": "The best of you are those who learn the Quran and teach it.",
+    "rujukan_en": "Narrated by al-Bukhari (no. 5027)"
   },
   {
     "ar": "الطُّهُورُ شَطْرُ الإِيمَانِ",
     "ms": "Bersuci itu sebahagian daripada iman.",
     "rujukan": "Riwayat Muslim (no. 223)",
-    "status": "Sahih"
+    "status": "Sahih",
+    "en": "Purity is half of faith.",
+    "rujukan_en": "Narrated by Muslim (no. 223)"
   },
   {
     "ar": "لاَ تَغْضَبْ",
     "ms": "Janganlah engkau marah.",
     "rujukan": "Riwayat al-Bukhari (no. 6116)",
-    "status": "Sahih"
+    "status": "Sahih",
+    "en": "Do not become angry.",
+    "rujukan_en": "Narrated by al-Bukhari (no. 6116)"
   },
   {
     "ar": "الدِّينُ النَّصِيحَةُ",
     "ms": "Agama itu adalah nasihat.",
     "rujukan": "Riwayat Muslim (no. 55)",
-    "status": "Sahih"
+    "status": "Sahih",
+    "en": "The religion is sincere advice.",
+    "rujukan_en": "Narrated by Muslim (no. 55)"
   }
 ]

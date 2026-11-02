@@ -15,10 +15,17 @@ import java.util.TimeZone;
  */
 final class Solat {
     static final String[] KEYS = {"fajr", "syuruk", "dhuhr", "asr", "maghrib", "isha"};
-    static final String[] NAMA = {"Subuh", "Syuruk", "Zohor", "Asar", "Maghrib", "Isyak"};
+    private static final String[] NAMA_MS = {"Subuh", "Syuruk", "Zohor", "Asar", "Maghrib", "Isyak"};
+    private static final String[] NAMA_EN = {"Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"};
+
+    static String nama(int i) {
+        return (T.en() ? NAMA_EN : NAMA_MS)[Math.max(0, Math.min(5, i))];
+    }
     static final int SYURUK = 1;
     static final TimeZone TZ = TimeZone.getTimeZone("Asia/Kuala_Lumpur");
     private static final String API = "https://api.waktusolat.app";
+    private static final String[] BULAN_HIJRI_EN = {"Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Awwal",
+            "Jumada al-Thani", "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"};
     private static final String[] BULAN_HIJRI = {"Muharam", "Safar", "Rabiulawal", "Rabiulakhir", "Jamadilawal",
             "Jamadilakhir", "Rejab", "Syaaban", "Ramadan", "Syawal", "Zulkaedah", "Zulhijah"};
 
@@ -153,7 +160,7 @@ final class Solat {
     static String hijriText(String iso) {
         try {
             String[] p = iso.split("-");
-            return Integer.parseInt(p[2]) + " " + BULAN_HIJRI[Integer.parseInt(p[1]) - 1] + " " + p[0] + "H";
+            return Integer.parseInt(p[2]) + " " + (T.en() ? BULAN_HIJRI_EN : BULAN_HIJRI)[Integer.parseInt(p[1]) - 1] + " " + p[0] + (T.en() ? " AH" : "H");
         } catch (RuntimeException e) {
             return "";
         }

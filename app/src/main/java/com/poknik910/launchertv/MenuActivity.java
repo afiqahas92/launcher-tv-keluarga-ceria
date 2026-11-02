@@ -14,31 +14,36 @@ public class MenuActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        T.load(this);
         LinearLayout root = Ui.screen(this);
         root.setPadding(Ui.dp(this, 64), Ui.dp(this, 40), Ui.dp(this, 64), Ui.dp(this, 24));
-        root.addView(Ui.text(this, "Tetapan", 30, Ui.TEKS, true));
-        TextView s = Ui.text(this, "Launcher TV Keluarga · versi " + BuildConfig.VERSION_NAME, 14, Ui.PUDAR, false);
+        root.addView(Ui.text(this, T.t("Tetapan", "Settings"), 30, Ui.TEKS, true));
+        TextView s = Ui.text(this, T.t("Launcher TV Keluarga · versi ", "Launcher TV Keluarga · version ") + BuildConfig.VERSION_NAME, 14, Ui.PUDAR, false);
         s.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 22));
         root.addView(s);
 
-        Button wp = item(root, "Tukar wallpaper & azan (imbas QR dengan telefon)");
+        Button wp = item(root, T.t("Tukar wallpaper & azan (imbas QR dengan telefon)", "Change wallpaper & azan (scan QR with phone)"));
         wp.setOnClickListener(v -> startActivity(new Intent(this, WallpaperActivity.class)));
-        item(root, "Panel Admin (perlu PIN)").setOnClickListener(v -> startActivity(new Intent(this, PinActivity.class)
+        item(root, T.t("Panel Admin (perlu PIN)", "Admin Panel (PIN required)")).setOnClickListener(v -> startActivity(new Intent(this, PinActivity.class)
                 .putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_ADMIN)));
-        item(root, "Buang iklan & bloatware").setOnClickListener(v -> startActivity(new Intent(this, BersihActivity.class)));
-        item(root, "Semak kemas kini").setOnClickListener(v -> startActivity(new Intent(this, UpdateActivity.class)));
-        item(root, "Semua aplikasi").setOnClickListener(v -> startActivity(new Intent(this, AppsActivity.class)));
-        item(root, "Tetapan TV").setOnClickListener(v -> {
+        item(root, T.t("Bahasa / Language: Bahasa Malaysia", "Bahasa / Language: English")).setOnClickListener(v -> {
+            T.set(this, T.en() ? "ms" : "en");
+            recreate();
+        });
+        item(root, T.t("Buang iklan & bloatware", "Remove ads & bloatware")).setOnClickListener(v -> startActivity(new Intent(this, BersihActivity.class)));
+        item(root, T.t("Semak kemas kini", "Check for updates")).setOnClickListener(v -> startActivity(new Intent(this, UpdateActivity.class)));
+        item(root, T.t("Semua aplikasi", "All apps")).setOnClickListener(v -> startActivity(new Intent(this, AppsActivity.class)));
+        item(root, T.t("Tetapan TV", "TV settings")).setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Settings.ACTION_SETTINGS));
             } catch (Exception ignored) {
             }
         });
 
-        TextView hub = Ui.text(this, Ui.HUBUNGI, 14, 0xFFC9D2D0, false);
+        TextView hub = Ui.text(this, Ui.hubungi(), 14, 0xFFC9D2D0, false);
         hub.setPadding(0, Ui.dp(this, 26), 0, Ui.dp(this, 4));
         root.addView(hub);
-        root.addView(Ui.text(this, Ui.HAK_MILIK, 12, Ui.PUDAR, false));
+        root.addView(Ui.text(this, Ui.hakMilik(), 12, Ui.PUDAR, false));
         setContentView(root);
         wp.requestFocus();
     }

@@ -19,7 +19,13 @@ import java.util.Random;
  */
 final class Soalan {
     static final String[] SUBJEK = {"bm", "arab", "math", "sains", "pi"};
-    static final String[] NAMA_SUBJEK = {"Bahasa Melayu", "Bahasa Arab", "Matematik", "Sains", "Pendidikan Islam"};
+    private static final String[] NAMA_MS = {"Bahasa Melayu", "Bahasa Arab", "Matematik", "Sains", "Pendidikan Islam"};
+    private static final String[] NAMA_EN = {"Malay Language", "Arabic", "Mathematics", "Science", "Islamic Studies"};
+    static final int JUMLAH_SUBJEK = 5;
+
+    static String namaSubjekKe(int i) {
+        return (T.en() ? NAMA_EN : NAMA_MS)[i % JUMLAH_SUBJEK];
+    }
 
     static final class Q {
         String subjek;
@@ -73,7 +79,7 @@ final class Soalan {
     }
 
     static String namaSubjek(int n) {
-        return NAMA_SUBJEK[(n - 1) % NAMA_SUBJEK.length];
+        return namaSubjekKe(n - 1);
     }
 
     private Q make(String subjek, String teks, String[] opts, int ans) {
@@ -148,7 +154,7 @@ final class Soalan {
                     int den = new int[]{2, 4, 5, 10}[r.nextInt(4)];
                     int num = rnd(1, den - 1);
                     int m = rnd(2, 10) * den;
-                    return numeric(num + "/" + den + " daripada " + m + " = ?", m / den * num, 6);
+                    return numeric(num + "/" + den + T.t(" daripada ", " of ") + m + " = ?", m / den * num, 6);
                 } else if (t == 1) {
                     int p = new int[]{10, 20, 25, 50, 75}[r.nextInt(5)];
                     int base = rnd(2, 9) * 100;
@@ -164,7 +170,7 @@ final class Soalan {
                 int t = r.nextInt(3);
                 if (t == 0) {
                     int a = rnd(2, 6), x = rnd(1, 12), b = rnd(1, 20);
-                    return numeric("Jika " + a + "x + " + b + " = " + (a * x + b) + ", berapakah x?", x, 4);
+                    return numeric(T.t("Jika ", "If ") + a + "x + " + b + " = " + (a * x + b) + T.t(", berapakah x?", ", what is x?"), x, 4);
                 } else if (t == 1) {
                     int a = rnd(-15, -2), b = rnd(3, 20);
                     return numeric("(" + a + ") + " + b + " = ?", a + b, 6);
@@ -176,8 +182,8 @@ final class Soalan {
                 int t = r.nextInt(3);
                 if (t == 0) {
                     int k = rnd(2, 9);
-                    String[] opts = {"x = ±" + k, "x = " + (k * k), "x = " + k + " sahaja", "x = ±" + (k * k)};
-                    return shuffled(make("math", "Selesaikan x² − " + (k * k) + " = 0", opts, 0));
+                    String[] opts = {"x = ±" + k, "x = " + (k * k), "x = " + k + T.t(" sahaja", " only"), "x = ±" + (k * k)};
+                    return shuffled(make("math", T.t("Selesaikan x² − ", "Solve x² − ") + (k * k) + " = 0", opts, 0));
                 } else if (t == 1) {
                     int n = rnd(1, 6);
                     return numeric("log₁₀ " + pow10(n) + " = ?", n, 2);
@@ -185,7 +191,7 @@ final class Soalan {
                 int a = rnd(2, 6), n = rnd(2, 5);
                 int coef = a * n;
                 String[] opts = {coef + "x" + sup(n - 1), a + "x" + sup(n - 1), coef + "x" + sup(n), (a + n) + "x" + sup(n - 1)};
-                return shuffled(make("math", "Jika y = " + a + "x" + sup(n) + ", dy/dx = ?", opts, 0));
+                return shuffled(make("math", T.t("Jika y = ", "If y = ") + a + "x" + sup(n) + ", dy/dx = ?", opts, 0));
             }
         }
     }
