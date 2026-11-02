@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
 
     private ImageView wallpaperView;
     private View scrim;
+    private View mood;
     private HujanView hujan;
     private TextView jam, ampm, tarikh, hijriZon, cuacaChip, aqiChip;
     private View aqiDot;
@@ -85,6 +86,8 @@ public class MainActivity extends Activity {
         scrim.setBackgroundColor(0x99000000);
         scrim.setVisibility(View.GONE);
         root.addView(scrim, Ui.match());
+        mood = new View(this);
+        root.addView(mood, Ui.match());
         hujan = new HujanView(this);
         hujan.setVisibility(View.GONE);
         root.addView(hujan, Ui.match());
@@ -275,6 +278,7 @@ public class MainActivity extends Activity {
         resumed = true;
         T.load(this);
         ControlServer.ensure(this);
+        Jauh.mula(this);
         if (builtLang != T.en()) {
             recreate();
             return;
@@ -382,6 +386,11 @@ public class MainActivity extends Activity {
     private void showCuaca(Cuaca.Data d) {
         cuacaChip.setText(d.suhu + "° " + Cuaca.keterangan(d.kod));
         hujan.setAktif(Cuaca.hujan(d.kod));
+        int top = Cuaca.moodTop(d.kod, d.suhu);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{top, top & 0x00FFFFFF});
+        mood.setBackground(g);
         if (d.aqi >= 0) {
             aqiChip.setText("AQI " + d.aqi + " · " + Cuaca.aqiLabel(d.aqi));
             aqiDot.setBackground(Ui.round(this, Cuaca.aqiColor(d.aqi), 999));

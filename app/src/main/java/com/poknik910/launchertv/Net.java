@@ -41,6 +41,35 @@ final class Net {
         }
     }
 
+    /** POST teks (untuk menghantar status ke saluran kawalan jauh). */
+    static void post(String url, String body) throws IOException {
+        HttpURLConnection con = open(url);
+        con.setRequestMethod("POST");
+        con.setDoOutput(true);
+        try (OutputStream out = con.getOutputStream()) {
+            out.write(body.getBytes(StandardCharsets.UTF_8));
+        }
+        int code = con.getResponseCode();
+        con.disconnect();
+        if (code >= 300) throw new IOException("HTTP " + code);
+    }
+
+    static byte[] bytes(String url) throws IOException {
+        HttpURLConnection con = open(url);
+        try {
+            if (con.getResponseCode() != 200) throw new IOException("HTTP " + con.getResponseCode());
+            try (InputStream in = con.getInputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                return out.toByteArray();
+            }
+        } finally {
+            con.disconnect();
+        }
+    }
+
     interface Progress {
         void on(long done, long total);
     }

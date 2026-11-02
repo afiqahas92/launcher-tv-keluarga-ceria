@@ -27,8 +27,10 @@ public class KunciService extends AccessibilityService {
     private static KunciService instance;
     private final Handler h = new Handler(Looper.getMainLooper());
     private String fgPkg;
+    private long fgSince;
     private boolean warned;
     private long lastBounce;
+    private int tick;
 
     /** Pakej aplikasi yang sedang dibuka di TV (untuk status kawalan telefon). */
     static String currentApp() {
@@ -41,6 +43,10 @@ public class KunciService extends AccessibilityService {
             instance.lastBounce = 0;
             instance.checkLock();
         });
+    }
+
+    static long appSince() {
+        return instance == null ? 0 : instance.fgSince;
     }
 
     static android.content.Context context() {
@@ -75,6 +81,7 @@ public class KunciService extends AccessibilityService {
         if (SystemClock.elapsedRealtime() < BOOT_GRACE_MS) goHome();
         h.post(timer);
         ControlServer.ensure(this);
+        Jauh.mula(this);
     }
 
     @Override
@@ -111,8 +118,12 @@ public class KunciService extends AccessibilityService {
             }
         }
         if (!isActivity(p, cls.toString())) return;
-        if (!p.equals(fgPkg)) warned = false;
-        fgPkg = p;
+        if (!p.equals(fgPkg)) {
+            warned = false;
+            fgSince = System.currentTimeMillis();
+            fgPkg = p;
+            Jauh.hantarStatusAsync(this);
+        }
         checkLock();
     }
 
@@ -145,6 +156,7 @@ public class KunciService extends AccessibilityService {
                 }
             } catch (Exception ignored) {
             }
+            if (++tick % 6 == 0) Jauh.hantarStatusAsync(KunciService.this);
             h.postDelayed(this, 20_000);
         }
     };

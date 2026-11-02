@@ -1,3 +1,7 @@
+Versi 1.2.1
+
+- Home screen kini bertukar mood ikut cuaca sebenar: cerah/panas memberi cahaya kuning keemasan, mendung jadi kelabu, hujan jadi biru sejuk dengan titisan hujan, dan ribut petir lebih gelap. Hujan hanya muncul bila cuaca betul-betul hujan.
+
 Versi 1.2.0
 
 - Baru (Kawalan telefon): **Mesej ke TV**. Tulis mesej di telefon dan ia muncul sebagai popup di TV, walaupun anak sedang menonton YouTube. Ada mesej pantas (Masa makan!, Tutup TV tidur, Kerja sekolah dulu, Solat dulu) dan pilihan tempoh 10 saat, 30 saat atau sehingga OK ditekan.

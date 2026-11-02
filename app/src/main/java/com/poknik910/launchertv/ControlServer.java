@@ -129,9 +129,13 @@ final class ControlServer extends NanoHTTPD {
             switch (uri) {
                 case "/minta": return json(minta(q.get("name")));
                 case "/semak": return json(semak(q.get("id")));
-                case "/api/status":
-                    if (!tokenOk(q.get("t"))) return unauthorized();
-                    return json(status());
+                case "/api/status": {
+                    String nm = phoneName(q.get("t"));
+                    if (nm == null) return unauthorized();
+                    JSONObject st = status();
+                    st.put("jauh", Jauh.pautan(c, nm));
+                    return json(st);
+                }
                 case "/api/act":
                     if (!tokenOk(q.get("t"))) return unauthorized();
                     return json(act(q));
@@ -382,6 +386,8 @@ final class ControlServer extends NanoHTTPD {
                 + "voiceSent:'" + js(T.t("Mesej suara dimainkan di TV ✓", "Voice message playing on TV ✓")) + "',sending:'" + js(T.t("Menghantar…", "Sending…")) + "',"
                 + "s10:'" + js(T.t("10 saat", "10 sec")) + "',s30:'" + js(T.t("30 saat", "30 sec")) + "',sOk:'" + js(T.t("Sampai OK", "Until OK")) + "',"
                 + "q:['" + js(T.t("Masa makan!", "Dinner time!")) + "','" + js(T.t("Tutup TV, tidur", "TV off, bedtime")) + "','" + js(T.t("Kerja sekolah dulu", "Homework first")) + "','" + js(T.t("Solat dulu", "Prayer time")) + "'],"
+                + "jauhH:'" + js(T.t("KAWALAN DARI JAUH", "REMOTE CONTROL")) + "',jauhInfo:'" + js(T.t("Hantar mesej, walkie-talkie dan pantau TV walaupun di luar rumah. Buka pautan ini sekali di telefon ini, kemudian tambah ke skrin utama.", "Send messages, use the walkie-talkie and monitor the TV even when you're away. Open this link once on this phone, then add it to your home screen.")) + "',"
+                + "jauhBtn:'" + js(T.t("Buka kawalan dari jauh", "Open remote control")) + "',"
                 + "logout:'" + js(T.t("Log keluar telefon ini", "Log out this phone")) + "',on:'" + js(T.t("HIDUP", "ON")) + "',off:'" + js(T.t("MATI", "OFF")) + "'};"
                 + "var WA='" + js(wa) + "';var tok=localStorage.getItem('tok')||'';var app=document.getElementById('app'),msg=document.getElementById('msg');"
                 + "function say(t,bad){msg.style.color=bad?'#F2A097':'#5FCB8A';msg.textContent=t||'';}"
@@ -420,6 +426,7 @@ final class ControlServer extends NanoHTTPD {
                 + "+'<div class=row><span>'+T.reward+'</span><input class=sw style=width:90px id=reward type=number value='+s.reward+'></div>'"
                 + "+'<button class=p onclick=saveQ()>'+T.save+'</button></div>'"
                 + "+'<div class=card><h2>'+T.waSet+'</h2><div class=mut>'+T.waInfo+'</div><input id=wa type=tel placeholder=0123456789 value=\"'+(s.wa||'')+'\"><button onclick=saveWa()>'+T.save+'</button></div>'"
+                + "+(s.jauh?'<div class=card><h2>'+T.jauhH+'</h2><div class=mut>'+T.jauhInfo+'</div><a class=wa style=\"background:#F2B450;color:#12191B\" href=\"'+s.jauh+'\">'+T.jauhBtn+'</a></div>':'')"
                 + "+'<button onclick=logout()>'+T.logout+'</button>';}"
                 + "async function load(){try{render(await call('/api/status?t='+tok));}catch(e){}}"
                 + "async function act(a,o){o.t=tok;o.a=a;try{var s=await call('/api/act',enc(o));render(s);say(a=='tvoff'&&!s.ok?T.offFail:T.done,a=='tvoff'&&!s.ok);}catch(e){}}"

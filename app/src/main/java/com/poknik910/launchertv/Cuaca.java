@@ -59,6 +59,17 @@ final class Cuaca {
         return d;
     }
 
+    /** Warna "mood" cuaca untuk cahaya di atas skrin (ARGB dengan alpha). */
+    static int moodTop(int kod, int suhu) {
+        if (kod >= 95) return 0x66202A4A;                 // ribut petir: biru gelap
+        if ((kod >= 51 && kod <= 67) || (kod >= 80 && kod <= 82)) return 0x4A2E5A8C; // hujan: biru sejuk
+        if (kod == 45 || kod == 48) return 0x33465562;    // berkabus
+        if (kod == 3) return 0x33546170;                  // mendung: kelabu
+        if (kod <= 2 && suhu >= 32) return 0x55F2A23C;     // panas terik: jingga hangat
+        if (kod <= 2) return 0x33F2B450;                   // cerah: kuning lembut
+        return 0x2A66809A;                                // berawan: neutral sejuk
+    }
+
     static boolean hujan(int kod) {
         return (kod >= 51 && kod <= 67) || (kod >= 80 && kod <= 82) || kod >= 95;
     }
