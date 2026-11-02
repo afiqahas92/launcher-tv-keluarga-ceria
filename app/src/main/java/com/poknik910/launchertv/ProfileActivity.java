@@ -97,9 +97,16 @@ public class ProfileActivity extends Activity {
             msg.setText(k.name + T.t(" boleh cuba kuiz lagi dalam ", " can try the quiz again in ") + min + T.t(" minit.", " minutes."));
             return;
         }
-        startActivity(new Intent(this, QuizActivity.class)
-                .putExtra(QuizActivity.EXTRA_CHILD, k.id)
-                .putExtra(QuizActivity.EXTRA_PKG, pkg));
+        if (Prefs.bool(this, "pinAnak", true)) {
+            startActivity(new Intent(this, PinActivity.class)
+                    .putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_QUIZ)
+                    .putExtra(PinActivity.EXTRA_CHILD, k.id)
+                    .putExtra(PinActivity.EXTRA_PKG, pkg));
+        } else {
+            startActivity(new Intent(this, QuizActivity.class)
+                    .putExtra(QuizActivity.EXTRA_CHILD, k.id)
+                    .putExtra(QuizActivity.EXTRA_PKG, pkg));
+        }
         finish();
     }
 

@@ -10,8 +10,8 @@ import java.util.Random;
 
 /** Garisan hujan jatuh dan titisan air meleleh di skrin. Hanya dilukis bila hujan. */
 final class HujanView extends View {
-    private static final int GARIS = 70;
-    private static final int TITIS = 34;
+    private static final int GARIS = 32;
+    private static final int TITIS = 14;
     private final float[] gx = new float[GARIS], gLen = new float[GARIS], gSpeed = new float[GARIS], gOff = new float[GARIS];
     private final int[] gAlpha = new int[GARIS];
     private final float[] tx = new float[TITIS], ty = new float[TITIS], tSize = new float[TITIS], tDur = new float[TITIS], tOff = new float[TITIS];
@@ -26,19 +26,19 @@ final class HujanView extends View {
         float d = getResources().getDisplayMetrics().density;
         for (int i = 0; i < GARIS; i++) {
             gx[i] = r.nextFloat();
-            gLen[i] = (40 + r.nextFloat() * 60) * d;
-            gSpeed[i] = (900 + r.nextFloat() * 700) * d; // px sesaat
+            gLen[i] = (24 + r.nextFloat() * 30) * d;
+            gSpeed[i] = (550 + r.nextFloat() * 350) * d; // px sesaat
             gOff[i] = r.nextFloat();
-            gAlpha[i] = 60 + r.nextInt(90);
+            gAlpha[i] = 35 + r.nextInt(45);
         }
         for (int i = 0; i < TITIS; i++) {
             tx[i] = r.nextFloat();
             ty[i] = r.nextFloat() * 0.92f;
-            tSize[i] = (3 + r.nextFloat() * 6) * d;
+            tSize[i] = (2.5f + r.nextFloat() * 3.5f) * d;
             tDur[i] = 5 + r.nextFloat() * 7;
             tOff[i] = r.nextFloat() * 10;
         }
-        garis.setStrokeWidth(2 * d);
+        garis.setStrokeWidth(1.4f * d);
         garis.setStrokeCap(Paint.Cap.ROUND);
         titisIsi.setColor(0x1AFFFFFF);
         titisTepi.setStyle(Paint.Style.STROKE);
@@ -59,7 +59,7 @@ final class HujanView extends View {
         if (!aktif) return;
         int w = getWidth(), h = getHeight();
         float t = SystemClock.uptimeMillis() / 1000f;
-        canvas.drawColor(0x470A1423);
+        canvas.drawColor(0x260A1423);
         for (int i = 0; i < GARIS; i++) {
             float span = h + gLen[i] * 2;
             float y = ((t * gSpeed[i]) + gOff[i] * span) % span - gLen[i];

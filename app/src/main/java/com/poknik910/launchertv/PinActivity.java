@@ -22,6 +22,8 @@ public class PinActivity extends Activity {
     static final String THEN_CREATE = "create";
     static final String THEN_RESULT = "result";
     static final String THEN_KAWALAN = "kawalan";
+    static final String THEN_QUIZ = "quiz";
+    static final String EXTRA_CHILD = "child";
 
     private PinPad pad;
     private TextView title, sub;
@@ -43,6 +45,12 @@ public class PinActivity extends Activity {
         root.addView(title);
         sub = Ui.text(this, creating ? T.t("Pilih 4 hingga 6 nombor yang anak-anak tidak tahu.", "Choose 4 to 6 digits your children don't know.") : T.t("Untuk Ibu / Ayah sahaja.", "For parents only."), 15, 0xFFC9D2D0, false);
         sub.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 24));
+        if (THEN_QUIZ.equals(then)) {
+            Prefs.Child k = Prefs.child(this, getIntent().getStringExtra(EXTRA_CHILD));
+            String nama = k == null ? "" : k.name;
+            title.setText(T.t("Kuiz untuk ", "Quiz for ") + nama);
+            sub.setText(T.t("Ibu / Ayah, masukkan PIN admin untuk sahkan profil ini.", "Parent, enter the admin PIN to confirm this profile."));
+        }
         root.addView(sub);
         pad = new PinPad(this);
         pad.setListener(this::onPin);
@@ -98,6 +106,11 @@ public class PinActivity extends Activity {
         switch (then) {
             case THEN_ADMIN:
                 startActivity(new Intent(this, AdminActivity.class));
+                break;
+            case THEN_QUIZ:
+                startActivity(new Intent(this, QuizActivity.class)
+                        .putExtra(QuizActivity.EXTRA_CHILD, getIntent().getStringExtra(EXTRA_CHILD))
+                        .putExtra(QuizActivity.EXTRA_PKG, getIntent().getStringExtra(EXTRA_PKG)));
                 break;
             case THEN_KAWALAN:
                 startActivity(new Intent(this, KawalanActivity.class));

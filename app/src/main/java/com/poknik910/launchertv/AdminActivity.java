@@ -58,6 +58,7 @@ public class AdminActivity extends Activity {
         section(T.t("Mod Kuiz", "Quiz Mode"));
         list.addView(toggle(T.t("Kuiz untuk YouTube", "Quiz for YouTube"), T.t("HIDUP · anak perlu lulus kuiz dulu", "ON · children must pass the quiz first"), T.t("DIMATIKAN · semua boleh tonton terus", "OFF · everyone can watch directly"), "kuizYt", true));
         list.addView(toggle(T.t("Kuiz untuk Netflix", "Quiz for Netflix"), T.t("HIDUP · anak perlu lulus kuiz dulu", "ON · children must pass the quiz first"), T.t("DIMATIKAN · semua boleh tonton terus", "OFF · everyone can watch directly"), "kuizNf", true));
+        list.addView(toggle(T.t("PIN untuk profil anak", "PIN for child profiles"), T.t("HIDUP · PIN admin diperlukan sebelum kuiz, supaya anak tidak guna profil adik-beradik", "ON · admin PIN needed before the quiz, so children can't use a sibling's profile"), T.t("DIMATIKAN · anak terus mula kuiz", "OFF · children start the quiz directly"), "pinAnak", true));
         list.addView(stepper(T.t("Bilangan soalan", "Number of questions"), "soalan", () -> Prefs.numQuestions(this), v -> {
             int q = Math.max(5, Math.min(100, v));
             Prefs.putNum(this, "numQ", q);

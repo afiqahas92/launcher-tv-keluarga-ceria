@@ -1,3 +1,8 @@
+Versi 1.2.3
+
+- Profil anak kini perlu PIN admin sebelum kuiz bermula, supaya anak tidak boleh guna profil adik-beradik lain. Boleh dimatikan di Panel Admin › PIN untuk profil anak.
+- Animasi hujan dijadikan sederhana: lebih halus, kurang garisan dan lebih perlahan.
+
 Versi 1.2.2
 
 - Kemas kini dalaman: Kawalan telefon kekal melalui Wi-Fi rumah (mesej, mesej suara, buka/kunci YouTube, jeda kuiz, tutup TV).
