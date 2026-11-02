@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Launcher TV Keluarga</string>
+    <string name="kunci_label">Launcher TV Keluarga: Kunci Kuiz</string>
+    <string name="kunci_desc">Menghantar butang Home ke Launcher TV Keluarga, mengunci YouTube dan Netflix sehingga anak lulus kuiz, dan menutup TV bila tidak digunakan.</string>
+</resources>

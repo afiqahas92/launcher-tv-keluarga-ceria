@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Kunci tandatangan APK datang dari GitHub Secrets (lihat .github/workflows/build.yml).
+// Tanpa kunci, APK release ditandatangani dengan kunci debug (hanya untuk ujian).
+def ksFile = System.getenv('KEYSTORE_FILE')
+def hasKey = ksFile != null && file(ksFile).exists()
+
+android {
+    namespace 'com.poknik910.launchertv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.poknik910.launchertv'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName(System.getenv('VERSION_NAME') ?: '1.0.0')
+        buildConfigField 'String', 'GITHUB_REPO', "\"${System.getenv('GITHUB_REPOSITORY') ?: 'poknik910-cyber/launcher-tv-keluarga-ceria'}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        if (hasKey) {
+            release {
+                storeFile file(ksFile)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasKey ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+    implementation 'com.google.zxing:core:3.5.3'
+}

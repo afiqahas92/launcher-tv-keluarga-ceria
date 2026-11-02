@@ -1,0 +1,16 @@
+Versi pertama Launcher TV Keluarga:
+
+- Home screen gaya gelap moden dengan jam, tarikh Masihi & Hijri, cuaca dan kualiti udara (AQI)
+- Waktu solat rasmi JAKIM e-Solat ikut zon, solat seterusnya diserlahkan
+- Hadis harian (Sahih, dengan rujukan) dan ayat harian
+- Wallpaper penuh skrin dari telefon (imbas QR), tayangan slaid setiap jam
+- Animasi titisan hujan bila cuaca hujan
+- Azan bila masuk waktu (muat naik MP3 azan sendiri), video dijeda automatik
+- Mod Kuiz: YouTube & Netflix dikunci sehingga anak lulus kuiz ikut umur (5–17 tahun)
+- 5 subjek bergilir: Bahasa Melayu, Bahasa Arab, Matematik, Sains, Pendidikan Islam
+- Admin boleh ubah bilangan soalan, markah lulus dan masa tonton
+- PIN admin dicipta sendiri oleh setiap pengguna, dengan kod pemulihan
+- TV tutup sendiri selepas 30 minit tiada aplikasi dibuka (boleh dimatikan oleh Admin)
+- Semak versi baru secara automatik dari GitHub
+
+Ada cadangan penambahbaikan? Email poknik910@gmail.com atau WhatsApp +60199409950

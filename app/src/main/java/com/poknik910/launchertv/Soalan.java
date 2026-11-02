@@ -1,0 +1,204 @@
+package com.poknik910.launchertv;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Soalan kuiz mengikut umur. Subjek bergilir: BM → Arab → Matematik → Sains → Pendidikan Islam.
+ * Matematik dijana secara rawak (tidak berulang); subjek lain dari assets/soalan.json, dicampur setiap kuiz.
+ */
+final class Soalan {
+    static final String[] SUBJEK = {"bm", "arab", "math", "sains", "pi"};
+    static final String[] NAMA_SUBJEK = {"Bahasa Melayu", "Bahasa Arab", "Matematik", "Sains", "Pendidikan Islam"};
+
+    static final class Q {
+        String subjek;
+        String teks;
+        String[] pilihan;
+        int jawapan;
+    }
+
+    private final Random r = new Random();
+    private final String band;
+    private final Map<String, List<Q>> deck = new HashMap<>();
+    private final Map<String, Integer> pos = new HashMap<>();
+
+    Soalan(Context c, int age) {
+        band = age <= 6 ? "a" : (age <= 9 ? "b" : (age <= 12 ? "c" : (age <= 15 ? "d" : "e")));
+        try {
+            JSONObject b = new JSONObject(Harian.asset(c, "soalan.json")).getJSONObject(band);
+            for (String s : new String[]{"bm", "arab", "sains", "pi"}) {
+                List<Q> list = new ArrayList<>();
+                JSONArray a = b.optJSONArray(s);
+                if (a != null) {
+                    for (int i = 0; i < a.length(); i++) {
+                        JSONObject o = a.getJSONObject(i);
+                        JSONArray op = o.getJSONArray("o");
+                        String[] opts = new String[op.length()];
+                        for (int k = 0; k < op.length(); k++) opts[k] = op.getString(k);
+                        list.add(make(s, o.getString("q"), opts, o.optInt("a", 0)));
+                    }
+                }
+                Collections.shuffle(list, r);
+                deck.put(s, list);
+                pos.put(s, 0);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Soalan ke-n (bermula 1). */
+    Q get(int n) {
+        String s = SUBJEK[(n - 1) % SUBJEK.length];
+        if (s.equals("math")) return math();
+        List<Q> list = deck.get(s);
+        if (list == null || list.isEmpty()) return math();
+        int p = pos.get(s);
+        if (p >= list.size()) {
+            Collections.shuffle(list, r);
+            p = 0;
+        }
+        pos.put(s, p + 1);
+        return shuffled(list.get(p));
+    }
+
+    static String namaSubjek(int n) {
+        return NAMA_SUBJEK[(n - 1) % NAMA_SUBJEK.length];
+    }
+
+    private Q make(String subjek, String teks, String[] opts, int ans) {
+        Q q = new Q();
+        q.subjek = subjek;
+        q.teks = teks;
+        q.pilihan = opts;
+        q.jawapan = ans;
+        return q;
+    }
+
+    private Q shuffled(Q q) {
+        List<Integer> idx = new ArrayList<>();
+        for (int i = 0; i < q.pilihan.length; i++) idx.add(i);
+        Collections.shuffle(idx, r);
+        Q out = make(q.subjek, q.teks, new String[q.pilihan.length], 0);
+        for (int i = 0; i < idx.size(); i++) {
+            out.pilihan[i] = q.pilihan[idx.get(i)];
+            if (idx.get(i) == q.jawapan) out.jawapan = i;
+        }
+        return out;
+    }
+
+    // ---------------------------------------------------------------- Matematik
+
+    private int rnd(int lo, int hi) {
+        return lo + r.nextInt(hi - lo + 1);
+    }
+
+    private Q numeric(String teks, int ans, int spread) {
+        LinkedHashSet<Integer> set = new LinkedHashSet<>();
+        set.add(ans);
+        int guard = 0;
+        while (set.size() < 4 && guard++ < 100) {
+            int d = rnd(1, Math.max(2, spread));
+            int v = r.nextBoolean() ? ans + d : ans - d;
+            if (v >= 0 || ans < 0) set.add(v);
+        }
+        int k = 1;
+        while (set.size() < 4) set.add(ans + spread + k++);
+        String[] opts = new String[4];
+        int i = 0;
+        for (Integer v : set) opts[i++] = String.valueOf(v);
+        return shuffled(make("math", teks, opts, 0));
+    }
+
+    private Q math() {
+        switch (band) {
+            case "a": {
+                if (r.nextBoolean()) {
+                    int a = rnd(1, 5), b = rnd(1, 5);
+                    return numeric(a + " + " + b + " = ?", a + b, 2);
+                }
+                int a = rnd(4, 10), b = rnd(1, a - 1);
+                return numeric(a + " − " + b + " = ?", a - b, 2);
+            }
+            case "b": {
+                int t = r.nextInt(3);
+                if (t == 0) {
+                    int a = rnd(2, 9), b = rnd(2, 9);
+                    return numeric(a + " × " + b + " = ?", a * b, 6);
+                } else if (t == 1) {
+                    int a = rnd(12, 60), b = rnd(10, 39);
+                    return numeric(a + " + " + b + " = ?", a + b, 10);
+                }
+                int b = rnd(2, 9), ans = rnd(2, 9);
+                return numeric((b * ans) + " ÷ " + b + " = ?", ans, 3);
+            }
+            case "c": {
+                int t = r.nextInt(4);
+                if (t == 0) {
+                    int den = new int[]{2, 4, 5, 10}[r.nextInt(4)];
+                    int num = rnd(1, den - 1);
+                    int m = rnd(2, 10) * den;
+                    return numeric(num + "/" + den + " daripada " + m + " = ?", m / den * num, 6);
+                } else if (t == 1) {
+                    int p = new int[]{10, 20, 25, 50, 75}[r.nextInt(5)];
+                    int base = rnd(2, 9) * 100;
+                    return numeric(p + "% daripada " + base + " = ?", base * p / 100, 50);
+                } else if (t == 2) {
+                    int a = rnd(12, 49), b = rnd(3, 9);
+                    return numeric(a + " × " + b + " = ?", a * b, 20);
+                }
+                int b = rnd(3, 12), ans = rnd(11, 40);
+                return numeric((b * ans) + " ÷ " + b + " = ?", ans, 5);
+            }
+            case "d": {
+                int t = r.nextInt(3);
+                if (t == 0) {
+                    int a = rnd(2, 6), x = rnd(1, 12), b = rnd(1, 20);
+                    return numeric("Jika " + a + "x + " + b + " = " + (a * x + b) + ", berapakah x?", x, 4);
+                } else if (t == 1) {
+                    int a = rnd(-15, -2), b = rnd(3, 20);
+                    return numeric("(" + a + ") + " + b + " = ?", a + b, 6);
+                }
+                int n = rnd(4, 15);
+                return numeric(n + "² = ?", n * n, 15);
+            }
+            default: {
+                int t = r.nextInt(3);
+                if (t == 0) {
+                    int k = rnd(2, 9);
+                    String[] opts = {"x = ±" + k, "x = " + (k * k), "x = " + k + " sahaja", "x = ±" + (k * k)};
+                    return shuffled(make("math", "Selesaikan x² − " + (k * k) + " = 0", opts, 0));
+                } else if (t == 1) {
+                    int n = rnd(1, 6);
+                    return numeric("log₁₀ " + pow10(n) + " = ?", n, 2);
+                }
+                int a = rnd(2, 6), n = rnd(2, 5);
+                int coef = a * n;
+                String[] opts = {coef + "x" + sup(n - 1), a + "x" + sup(n - 1), coef + "x" + sup(n), (a + n) + "x" + sup(n - 1)};
+                return shuffled(make("math", "Jika y = " + a + "x" + sup(n) + ", dy/dx = ?", opts, 0));
+            }
+        }
+    }
+
+    private static String pow10(int n) {
+        StringBuilder b = new StringBuilder("1");
+        for (int i = 0; i < n; i++) b.append('0');
+        return b.toString();
+    }
+
+    private static String sup(int n) {
+        if (n == 1) return "";
+        String[] s = {"⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"};
+        return n < 10 ? s[n] : "^" + n;
+    }
+}
