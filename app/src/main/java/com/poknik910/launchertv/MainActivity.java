@@ -274,6 +274,7 @@ public class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         T.load(this);
+        ControlServer.ensure(this);
         if (builtLang != T.en()) {
             recreate();
             return;

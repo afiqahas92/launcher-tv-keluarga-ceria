@@ -30,6 +30,19 @@ public class KunciService extends AccessibilityService {
     private boolean warned;
     private long lastBounce;
 
+    /** Pakej aplikasi yang sedang dibuka di TV (untuk status kawalan telefon). */
+    static String currentApp() {
+        return instance == null ? null : instance.fgPkg;
+    }
+
+    /** Kunci serta-merta: jika YouTube/Netflix sedang dibuka, terus tunjuk skrin kuiz. */
+    static void lockNow() {
+        if (instance != null) instance.h.post(() -> {
+            instance.lastBounce = 0;
+            instance.checkLock();
+        });
+    }
+
     static boolean running() {
         return instance != null;
     }
@@ -57,6 +70,7 @@ public class KunciService extends AccessibilityService {
         T.load(this);
         if (SystemClock.elapsedRealtime() < BOOT_GRACE_MS) goHome();
         h.post(timer);
+        ControlServer.ensure(this);
     }
 
     @Override

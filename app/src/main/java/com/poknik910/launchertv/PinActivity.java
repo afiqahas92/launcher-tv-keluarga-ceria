@@ -21,6 +21,7 @@ public class PinActivity extends Activity {
     static final String THEN_ADD_CHILD = "addChild";
     static final String THEN_CREATE = "create";
     static final String THEN_RESULT = "result";
+    static final String THEN_KAWALAN = "kawalan";
 
     private PinPad pad;
     private TextView title, sub;
@@ -97,6 +98,9 @@ public class PinActivity extends Activity {
         switch (then) {
             case THEN_ADMIN:
                 startActivity(new Intent(this, AdminActivity.class));
+                break;
+            case THEN_KAWALAN:
+                startActivity(new Intent(this, KawalanActivity.class));
                 break;
             case THEN_ADD_CHILD:
                 startActivity(new Intent(this, AddChildActivity.class));

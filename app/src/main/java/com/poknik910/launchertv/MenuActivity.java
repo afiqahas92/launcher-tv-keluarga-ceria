@@ -26,6 +26,8 @@ public class MenuActivity extends Activity {
         wp.setOnClickListener(v -> startActivity(new Intent(this, WallpaperActivity.class)));
         item(root, T.t("Panel Admin (perlu PIN)", "Admin Panel (PIN required)")).setOnClickListener(v -> startActivity(new Intent(this, PinActivity.class)
                 .putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_ADMIN)));
+        item(root, T.t("Kawalan telefon (ibu bapa)", "Phone control (parents)")).setOnClickListener(v -> startActivity(new Intent(this, PinActivity.class)
+                .putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_KAWALAN)));
         item(root, T.t("Bahasa / Language: Bahasa Malaysia", "Bahasa / Language: English")).setOnClickListener(v -> {
             T.set(this, T.en() ? "ms" : "en");
             recreate();
@@ -44,7 +46,10 @@ public class MenuActivity extends Activity {
         hub.setPadding(0, Ui.dp(this, 26), 0, Ui.dp(this, 4));
         root.addView(hub);
         root.addView(Ui.text(this, Ui.hakMilik(), 12, Ui.PUDAR, false));
-        setContentView(root);
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.setBackgroundColor(Ui.LATAR);
+        sv.addView(root);
+        setContentView(sv);
         wp.requestFocus();
     }
 

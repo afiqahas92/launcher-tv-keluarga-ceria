@@ -70,6 +70,9 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".AdminActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".WallpaperActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".KawalanActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ApproveActivity" android:exported="false" android:screenOrientation="landscape"
+            android:excludeFromRecents="true" android:taskAffinity="com.poknik910.launchertv.lulus" />
         <activity android:name=".BersihActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".UpdateActivity" android:exported="false" android:screenOrientation="landscape" android:launchMode="singleTop" />
         <activity android:name=".AzanActivity" android:exported="false" android:screenOrientation="landscape"

@@ -199,7 +199,7 @@ public class WallpaperActivity extends Activity {
         return BitmapFactory.decodeFile(f.getAbsolutePath(), o);
     }
 
-    private static Bitmap qr(String text, int size) {
+    static Bitmap qr(String text, int size) {
         try {
             BitMatrix m = new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size);
             Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.RGB_565);
@@ -212,7 +212,7 @@ public class WallpaperActivity extends Activity {
         }
     }
 
-    private static String ip() {
+    static String ip() {
         try {
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (!ni.isUp() || ni.isLoopback()) continue;
