@@ -39,6 +39,7 @@ final class ControlServer extends NanoHTTPD {
 
     /** Mulakan pelayan sekali sahaja (dipanggil dari servis Kunci Kuiz dan home screen). */
     static synchronized void ensure(Context c) {
+        if (!Lesen.aktif(c)) return;
         if (running != null && running.isAlive()) return;
         try {
             ControlServer s = new ControlServer(c);

@@ -24,6 +24,10 @@ public class KawalanActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         T.load(this);
+        if (!Lesen.aktif(this)) {
+            showActivation();
+            return;
+        }
         ControlServer.ensure(this);
         String ip = WallpaperActivity.ip();
         String url = ip == null ? null : "http://" + ip + ":" + ControlServer.PORT + "/";
@@ -93,7 +97,76 @@ public class KawalanActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        refresh();
+        if (waVal != null) refresh();
+    }
+
+    private PinPad pad;
+
+    /** Ciri berbayar: minta kata laluan pengaktifan daripada pembuat. */
+    private void showActivation() {
+        LinearLayout root = Ui.screen(this);
+        root.setPadding(Ui.dp(this, 48), Ui.dp(this, 30), Ui.dp(this, 48), Ui.dp(this, 18));
+        TextView tag = Ui.text(this, T.t("CIRI BERBAYAR · ", "PAID FEATURE · ") + Lesen.HARGA, 13, Ui.KUNING, true);
+        tag.setLetterSpacing(0.15f);
+        root.addView(tag);
+        root.addView(Ui.text(this, T.t("Aktifkan Kawalan telefon", "Activate Phone control"), 26, Ui.TEKS, true));
+        TextView sub = Ui.text(this, T.t("Kawal TV dari telefon ibu bapa: buka YouTube/Netflix tanpa kuiz, jeda kuiz, kunci serta-merta, tutup TV dan lihat status.",
+                "Control the TV from a parent's phone: unlock YouTube/Netflix without the quiz, pause the quiz, lock instantly, turn off the TV and see the status."), 14, 0xFFC9D2D0, false);
+        sub.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
+        root.addView(sub);
+
+        LinearLayout cols = Ui.hbox(this);
+        cols.setGravity(Gravity.TOP);
+        LinearLayout left = Ui.vbox(this);
+        left.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageView qr = new ImageView(this);
+        qr.setBackground(Ui.round(this, 0xFFFFFFFF, 16));
+        qr.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        qr.setImageBitmap(WallpaperActivity.qr("https://wa.me/" + Lesen.WA_PEMBUAT + "?text=" + android.net.Uri.encode(Lesen.mesejWhatsApp()), 500));
+        left.addView(qr, new LinearLayout.LayoutParams(Ui.dp(this, 170), Ui.dp(this, 170)));
+        TextView how = Ui.text(this, T.t("1. Imbas untuk WhatsApp pembuat\n2. Bayar " + Lesen.HARGA + "\n3. Masukkan kata laluan yang diberi",
+                "1. Scan to WhatsApp the creator\n2. Pay " + Lesen.HARGA + "\n3. Enter the password you receive"), 13, Ui.TEKS, false);
+        how.setPadding(0, Ui.dp(this, 10), 0, 0);
+        left.addView(how);
+        left.addView(Ui.text(this, "WhatsApp: +" + Lesen.WA_PEMBUAT, 12, Ui.PUDAR, false));
+        cols.addView(left, new LinearLayout.LayoutParams(Ui.dp(this, 250), ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout right = Ui.vbox(this);
+        right.addView(Ui.text(this, T.t("Kata laluan pengaktifan", "Activation password"), 16, Ui.TEKS, true));
+        pad = new PinPad(this);
+        long kunci = Lesen.minitDikunci(this);
+        pad.setHint(kunci > 0 ? T.t("Terlalu banyak cubaan. Cuba lagi dalam ", "Too many attempts. Try again in ") + kunci + T.t(" minit.", " minutes.")
+                : T.t("Masukkan kata laluan", "Enter the password"), kunci > 0);
+        pad.setListener(kod -> {
+            int r = Lesen.cuba(this, kod);
+            pad.clear();
+            if (r == Lesen.OK) {
+                android.widget.Toast.makeText(this, T.t("Kawalan telefon diaktifkan. Terima kasih!", "Phone control activated. Thank you!"), android.widget.Toast.LENGTH_LONG).show();
+                recreate();
+            } else if (r == Lesen.DIKUNCI) {
+                pad.setHint(T.t("Terlalu banyak cubaan. Cuba lagi dalam ", "Too many attempts. Try again in ") + Lesen.minitDikunci(this) + T.t(" minit.", " minutes."), true);
+            } else {
+                pad.setHint(T.t("Kata laluan salah.", "Wrong password."), true);
+            }
+        });
+        right.addView(pad, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 10, 0, 0));
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        rp.setMargins(Ui.dp(this, 28), 0, 0, 0);
+        cols.addView(right, rp);
+        root.addView(cols);
+        TextView foot = Ui.text(this, Ui.hakMilik(), 12, Ui.PUDAR, false);
+        foot.setPadding(0, Ui.dp(this, 14), 0, 0);
+        root.addView(foot);
+        setContentView(root);
+        pad.focusFirst();
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, android.view.KeyEvent event) {
+        if (pad != null && keyCode >= android.view.KeyEvent.KEYCODE_0 && keyCode <= android.view.KeyEvent.KEYCODE_9) {
+            return pad.onDigit(keyCode - android.view.KeyEvent.KEYCODE_0);
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     private void refresh() {

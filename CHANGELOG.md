@@ -1,3 +1,12 @@
+Versi 1.1.0
+
+- Baru: **Kawalan telefon** (ciri berbayar RM15). Ibu bapa boleh mengawal TV dari pelayar telefon melalui Wi-Fi rumah, tanpa memasang aplikasi:
+  - buka YouTube/Netflix tanpa kuiz (30 minit, 1 jam atau sehingga dikunci), atau kunci serta-merta
+  - jeda kuiz, tutup TV, lihat aplikasi yang sedang dibuka dan masa tonton yang tinggal
+  - ubah tetapan kuiz dari telefon
+  - setiap telefon baru mesti diluluskan oleh admin di TV dengan PIN, dan boleh memaklumkan admin melalui WhatsApp
+- Untuk mengaktifkan: Tetapan › Kawalan telefon, kemudian WhatsApp +60199409950
+
 Versi 1.0.2
 
 - Baru: pilihan bahasa **Bahasa Malaysia / English**. Pilih semasa persediaan pertama, atau tukar di Tetapan › Bahasa / Language.

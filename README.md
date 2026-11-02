@@ -52,6 +52,12 @@ Tetapan (ikon gear) › **Tukar wallpaper & azan** › imbas kod QR dengan kamer
 - Admin boleh matikan kuiz untuk YouTube atau Netflix, atau matikan sementara (1 jam, 3 jam, sehingga esok)
 - Bank soalan ada dalam `app/src/main/assets/soalan.json` dan boleh ditambah
 
+## Kawalan telefon (ciri berbayar RM15)
+
+Kawal TV dari telefon ibu bapa melalui Wi-Fi rumah, tanpa memasang apa-apa aplikasi: buka YouTube/Netflix tanpa kuiz, jeda kuiz, kunci serta-merta, tutup TV dan lihat status.
+
+Untuk mengaktifkan: di TV, buka **Tetapan › Kawalan telefon**, imbas kod QR untuk WhatsApp **+60199409950**, bayar **RM15**, dan masukkan kata laluan yang diberi. Setiap telefon baru mesti diluluskan oleh admin di TV dengan PIN.
+
 ## Kemas kini
 
 Launcher menyemak GitHub setiap hari. Bila ada versi baru, home screen memaparkan butang **"Versi baru tersedia"**. Tekan dan sahkan **Pasang**. Semua tetapan, PIN dan profil kekal.
