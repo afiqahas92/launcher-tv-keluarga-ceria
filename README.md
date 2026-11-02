@@ -56,7 +56,7 @@ Tetapan (ikon gear) › **Tukar wallpaper & azan** › imbas kod QR dengan kamer
 
 Launcher menyemak GitHub setiap hari. Bila ada versi baru, home screen memaparkan butang **"Versi baru tersedia"**. Tekan dan sahkan **Pasang**. Semua tetapan, PIN dan profil kekal.
 
-Untuk pembuat: tukar kod, kemas kini `CHANGELOG.md`, kemudian buat tag baru (contoh `v1.0.1`). GitHub Actions akan membina APK dan menerbitkan Release secara automatik.
+Untuk pembuat: tukar kod, tulis perubahan dalam `CHANGELOG.md`, dan naikkan nombor dalam fail `VERSION` (contoh `1.0.1`). Bila ditolak ke `main`, GitHub Actions akan membina APK dan menerbitkan Release baru secara automatik.
 
 ## Sumber data
 

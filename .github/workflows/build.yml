@@ -1,9 +1,11 @@
 name: Bina APK
 
+# Setiap kali kod ditolak ke main, APK dibina.
+# Jika nombor dalam fail VERSION belum pernah diterbitkan, Release baru (vX.Y.Z) dibuat secara automatik.
+
 on:
   push:
     branches: [ main ]
-    tags: [ 'v*' ]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -24,6 +28,19 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Tetapkan versi
+        run: |
+          V=$(tr -d ' \r\n' < VERSION)
+          if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
+            echo "Versi v$V sudah diterbitkan - bina APK ujian sahaja."
+            echo "VERSION_NAME=$V-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+            echo "TERBIT=false" >> "$GITHUB_ENV"
+          else
+            echo "VERSION_NAME=$V" >> "$GITHUB_ENV"
+            echo "TERBIT=true" >> "$GITHUB_ENV"
+          fi
+          echo "VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
       - name: Sediakan kunci tandatangan
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -31,21 +48,12 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+          elif [ "$TERBIT" = "true" ]; then
             echo "::error::Secret KEYSTORE_BASE64 belum ditambah. Release mesti ditandatangani dengan kunci tetap."
             exit 1
           else
             echo "::warning::Tiada KEYSTORE_BASE64 - APK ujian ditandatangani dengan kunci debug."
           fi
-
-      - name: Tetapkan versi
-        run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-          else
-            echo "VERSION_NAME=0.0.${GITHUB_RUN_NUMBER}-dev" >> "$GITHUB_ENV"
-          fi
-          echo "VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
 
       - name: Bina APK
         env:
@@ -64,9 +72,12 @@ jobs:
           path: launcher-tv-keluarga.apk
 
       - name: Terbitkan Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.TERBIT == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.VERSION_NAME }}
+          name: Launcher TV Keluarga ${{ env.VERSION_NAME }}
+          target_commitish: ${{ github.sha }}
           files: launcher-tv-keluarga.apk
-          generate_release_notes: false
           body_path: CHANGELOG.md
+          make_latest: true
