@@ -2,6 +2,7 @@ name: Bina APK
 
 # Setiap kali kod ditolak ke main, APK dibina.
 # Jika nombor dalam fail VERSION belum pernah diterbitkan, Release baru (vX.Y.Z) dibuat secara automatik.
+# Aplikasi telefon anak (folder telefon/) ada versi sendiri dalam telefon/VERSION dan diterbitkan sebagai telefon-vX.Y.Z.
 
 on:
   push:
@@ -41,6 +42,17 @@ jobs:
           fi
           echo "VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
 
+      - name: Tetapkan versi aplikasi telefon
+        run: |
+          V=$(tr -d ' \r\n' < telefon/VERSION)
+          if git rev-parse -q --verify "refs/tags/telefon-v$V" >/dev/null; then
+            echo "TELEFON_VERSION_NAME=$V-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+            echo "TERBIT_TELEFON=false" >> "$GITHUB_ENV"
+          else
+            echo "TELEFON_VERSION_NAME=$V" >> "$GITHUB_ENV"
+            echo "TERBIT_TELEFON=true" >> "$GITHUB_ENV"
+          fi
+
       - name: Sediakan kunci tandatangan
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -48,7 +60,7 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          elif [ "$TERBIT" = "true" ]; then
+          elif [ "$TERBIT" = "true" ] || [ "$TERBIT_TELEFON" = "true" ]; then
             echo "::error::Secret KEYSTORE_BASE64 belum ditambah. Release mesti ditandatangani dengan kunci tetap."
             exit 1
           else
@@ -61,15 +73,19 @@ jobs:
           KEYSTORE_PASSWORD: F7WNa1xDsznvy3-8UuSEh-nB
           KEY_ALIAS: launcher
           KEY_PASSWORD: F7WNa1xDsznvy3-8UuSEh-nB
-        run: gradle --no-daemon :app:assembleRelease
+        run: gradle --no-daemon :app:assembleRelease :telefon:assembleRelease
 
       - name: Namakan APK
-        run: cp app/build/outputs/apk/release/app-release.apk launcher-tv-keluarga.apk
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk launcher-tv-keluarga.apk
+          cp telefon/build/outputs/apk/release/telefon-release.apk kuiz-anak-telefon.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: launcher-tv-keluarga-apk
-          path: launcher-tv-keluarga.apk
+          path: |
+            launcher-tv-keluarga.apk
+            kuiz-anak-telefon.apk
 
       - name: Terbitkan Release
         if: env.TERBIT == 'true'
@@ -81,3 +97,14 @@ jobs:
           files: launcher-tv-keluarga.apk
           body_path: CHANGELOG.md
           make_latest: true
+
+      - name: Terbitkan Release aplikasi telefon
+        if: env.TERBIT_TELEFON == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: telefon-v${{ env.TELEFON_VERSION_NAME }}
+          name: Kuiz Anak (telefon) ${{ env.TELEFON_VERSION_NAME }}
+          target_commitish: ${{ github.sha }}
+          files: kuiz-anak-telefon.apk
+          body_path: telefon/CHANGELOG.md
+          make_latest: false

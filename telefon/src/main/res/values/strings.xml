@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kuiz Anak</string>
+    <string name="kunci_label">Kunci Kuiz Anak</string>
+    <string name="kunci_desc">Mengunci YouTube, TikTok, Facebook dan Roblox sehingga anak lulus kuiz ikut umur. Ia hanya melihat nama aplikasi yang sedang dibuka, dan tidak membaca kandungan skrin. / Locks YouTube, TikTok, Facebook and Roblox until the child passes an age-based quiz. It only sees which app is open, and does not read screen content.</string>
+</resources>

@@ -58,11 +58,27 @@ Kawal TV dari telefon ibu bapa melalui Wi-Fi rumah, tanpa memasang apa-apa aplik
 
 Untuk mengaktifkan: di TV, buka **Tetapan › Kawalan telefon**, imbas kod QR untuk WhatsApp **+60199409950**, bayar **RM15**, dan masukkan kata laluan yang diberi. Setiap telefon baru mesti diluluskan oleh admin di TV dengan PIN.
 
+## Aplikasi telefon anak: Kuiz Anak
+
+Aplikasi berasingan untuk **telefon Android anak**. YouTube, TikTok, Facebook dan Roblox dikunci sehingga anak lulus kuiz ikut umur. Tetapannya sama seperti di TV: 50 soalan, lulus 45, dan masa main 30 minit. Semua ini boleh diubah oleh ibu bapa.
+
+**[⬇ Muat turun Kuiz Anak 1.0.0 untuk telefon](https://github.com/poknik910-cyber/launcher-tv-keluarga-ceria/releases/download/telefon-v1.0.0/kuiz-anak-telefon.apk)** (versi terbaru disenaraikan di [halaman Releases](https://github.com/poknik910-cyber/launcher-tv-keluarga-ceria/releases))
+
+Cara pasang:
+
+1. Buka pautan di atas **di telefon anak**, muat turun dan pasang. Jika diminta, benarkan "Pasang aplikasi tidak dikenali" untuk Chrome.
+2. Buka **Kuiz Anak**. Pilih bahasa, kemudian isi nama dan umur anak serta cipta PIN admin. Simpan kod pemulihan.
+3. Tekan **Buka Tetapan Kebolehcapaian**, kemudian hidupkan **Kunci Kuiz Anak**.
+   - Jika suis kelabu ("Tetapan terhad"): buka **Maklumat aplikasi › ⋮ › Benarkan tetapan terhad**, kemudian cuba lagi.
+4. Siap. Tetapan telefon dan skrin nyahpasang kini memerlukan PIN, supaya anak tidak boleh mematikan kunci.
+
+Tip: gunakan bersama **Google Family Link** supaya aplikasi ini tidak boleh dipadam melalui Play Store.
+
 ## Kemas kini
 
 Launcher menyemak GitHub setiap hari. Bila ada versi baru, home screen memaparkan butang **"Versi baru tersedia"**. Tekan dan sahkan **Pasang**. Semua tetapan, PIN dan profil kekal.
 
-Untuk pembuat: tukar kod, tulis perubahan dalam `CHANGELOG.md`, dan naikkan nombor dalam fail `VERSION` (contoh `1.0.1`). Bila ditolak ke `main`, GitHub Actions akan membina APK dan menerbitkan Release baru secara automatik.
+Untuk pembuat: tukar kod, tulis perubahan dalam `CHANGELOG.md`, dan naikkan nombor dalam fail `VERSION` (contoh `1.0.1`). Bila ditolak ke `main`, GitHub Actions akan membina APK dan menerbitkan Release baru secara automatik. Untuk aplikasi telefon, guna `telefon/CHANGELOG.md` dan `telefon/VERSION`, yang diterbitkan sebagai `telefon-vX.Y.Z`.
 
 ## Sumber data
 

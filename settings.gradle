@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = 'LauncherTVKeluarga'
-include ':app'
+include ':app', ':telefon'

@@ -38,7 +38,9 @@ final class Updater {
             if (assets != null) {
                 for (int i = 0; i < assets.length(); i++) {
                     JSONObject a = assets.getJSONObject(i);
-                    if (a.optString("name").endsWith(".apk")) url = a.optString("browser_download_url");
+                    String nm = a.optString("name");
+                    if (nm.equals("launcher-tv-keluarga.apk") || (url == null && nm.endsWith(".apk") && !nm.contains("telefon")))
+                        url = a.optString("browser_download_url");
                 }
             }
             if (url != null && newer(tag, BuildConfig.VERSION_NAME)) {
