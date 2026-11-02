@@ -25,6 +25,7 @@ public class MenuActivity extends Activity {
         wp.setOnClickListener(v -> startActivity(new Intent(this, WallpaperActivity.class)));
         item(root, "Panel Admin (perlu PIN)").setOnClickListener(v -> startActivity(new Intent(this, PinActivity.class)
                 .putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_ADMIN)));
+        item(root, "Buang iklan & bloatware").setOnClickListener(v -> startActivity(new Intent(this, BersihActivity.class)));
         item(root, "Semak kemas kini").setOnClickListener(v -> startActivity(new Intent(this, UpdateActivity.class)));
         item(root, "Semua aplikasi").setOnClickListener(v -> startActivity(new Intent(this, AppsActivity.class)));
         item(root, "Tetapan TV").setOnClickListener(v -> {

@@ -1,4 +1,8 @@
-Versi pertama Launcher TV Keluarga:
+Versi 1.0.1
+
+- Baru: **Buang iklan & bloatware** (Tetapan › Buang iklan & bloatware). Senarai aplikasi iklan yang dijumpai di TV anda, dengan butang terus ke Tetapan TV untuk melumpuhkannya. Boleh dipulihkan bila-bila masa.
+
+Versi 1.0.0
 
 - Home screen gaya gelap moden dengan jam, tarikh Masihi & Hijri, cuaca dan kualiti udara (AQI)
 - Waktu solat rasmi JAKIM e-Solat ikut zon, solat seterusnya diserlahkan

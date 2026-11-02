@@ -116,6 +116,7 @@ public class AdminActivity extends Activity {
         acts.addView(action("Tukar PIN", v -> startActivity(new Intent(this, PinActivity.class).putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_CREATE))));
         acts.addView(action("Tukar zon solat", v -> startActivity(new Intent(this, SetupActivity.class).putExtra(SetupActivity.EXTRA_ZONE_ONLY, true))));
         acts.addView(action("Wallpaper & azan", v -> startActivity(new Intent(this, WallpaperActivity.class))));
+        acts.addView(action("Buang iklan", v -> startActivity(new Intent(this, BersihActivity.class))));
         acts.addView(action("Semak kemas kini", v -> startActivity(new Intent(this, UpdateActivity.class))));
         list.addView(acts);
 

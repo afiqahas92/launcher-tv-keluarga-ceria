@@ -13,6 +13,15 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
+        <package android:name="com.google.android.tvrecommendations" />
+        <package android:name="com.google.android.leanbacklauncher.recommendations" />
+        <package android:name="com.google.android.apps.tv.dreamx" />
+        <package android:name="com.google.android.backdrop" />
+        <package android:name="com.google.android.videos" />
+        <package android:name="com.google.android.play.games" />
+        <package android:name="com.google.android.music" />
+        <package android:name="com.google.android.youtube.tvmusic" />
+        <package android:name="com.amazon.amazonvideo.livingroom" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
@@ -61,6 +70,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".AdminActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".WallpaperActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".BersihActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".UpdateActivity" android:exported="false" android:screenOrientation="landscape" android:launchMode="singleTop" />
         <activity android:name=".AzanActivity" android:exported="false" android:screenOrientation="landscape"
             android:excludeFromRecents="true" android:launchMode="singleTask" android:taskAffinity="com.poknik910.launchertv.azan" />
