@@ -43,6 +43,10 @@ public class KunciService extends AccessibilityService {
         });
     }
 
+    static android.content.Context context() {
+        return instance;
+    }
+
     static boolean running() {
         return instance != null;
     }
@@ -82,6 +86,11 @@ public class KunciService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        if (Popup.isShowing() && (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER
+                || event.getKeyCode() == KeyEvent.KEYCODE_ENTER || event.getKeyCode() == KeyEvent.KEYCODE_BACK)) {
+            if (event.getAction() == KeyEvent.ACTION_UP) Popup.dismiss();
+            return true;
+        }
         if (event.getKeyCode() != KeyEvent.KEYCODE_HOME) return false;
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) goHome();
         return true;

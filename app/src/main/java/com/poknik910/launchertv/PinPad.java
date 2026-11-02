@@ -19,6 +19,7 @@ final class PinPad extends LinearLayout {
     private final StringBuilder pin = new StringBuilder();
     private Listener listener;
     private Button first;
+    private int max = 6;
 
     PinPad(Context c) {
         super(c);
@@ -55,6 +56,12 @@ final class PinPad extends LinearLayout {
 
     void setListener(Listener l) { listener = l; }
 
+    /** Bilangan digit maksimum (asal 6). */
+    void setMax(int m) {
+        max = m;
+        render();
+    }
+
     void setHint(String s, boolean error) {
         hint.setText(s);
         hint.setTextColor(error ? Ui.MERAH : Ui.PUDAR);
@@ -76,7 +83,7 @@ final class PinPad extends LinearLayout {
             if (pin.length() >= 4 && listener != null) listener.onOk(pin.toString());
             else setHint(T.t("Masukkan sekurang-kurangnya 4 nombor", "Enter at least 4 digits"), true);
             return;
-        } else if (pin.length() < 6) {
+        } else if (pin.length() < max) {
             pin.append(k);
         }
         render();
@@ -85,19 +92,20 @@ final class PinPad extends LinearLayout {
     private void render() {
         Context c = getContext();
         dots.removeAllViews();
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < Math.max(6, Math.min(max, Math.max(pin.length() + 1, 6))); i++) {
             View d = new View(c);
             if (i < pin.length()) d.setBackground(Ui.round(c, Ui.KUNING, 999));
             else d.setBackground(Ui.outline(c, 0, i < 4 ? 0xFF6A8286 : 0xFF3E5458, 2, 999));
-            LayoutParams p = new LayoutParams(Ui.dp(c, 18), Ui.dp(c, 18));
-            p.setMargins(0, 0, Ui.dp(c, 10), 0);
+            int size = max > 6 ? 13 : 18;
+            LayoutParams p = new LayoutParams(Ui.dp(c, size), Ui.dp(c, size));
+            p.setMargins(0, 0, Ui.dp(c, max > 6 ? 5 : 10), 0);
             dots.addView(d, p);
         }
     }
 
     /** Pemegang kunci fizikal: nombor pada remote juga berfungsi. */
     boolean onDigit(int digit) {
-        if (pin.length() < 6) {
+        if (pin.length() < max) {
             pin.append(digit);
             render();
         }

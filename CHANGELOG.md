@@ -1,3 +1,9 @@
+Versi 1.2.0
+
+- Baru (Kawalan telefon): **Mesej ke TV**. Tulis mesej di telefon dan ia muncul sebagai popup di TV, walaupun anak sedang menonton YouTube. Ada mesej pantas (Masa makan!, Tutup TV tidur, Kerja sekolah dulu, Solat dulu) dan pilihan tempoh 10 saat, 30 saat atau sehingga OK ditekan.
+- Baru (Kawalan telefon): **Mesej suara sehala**. Rakam suara di telefon, dan ia terus dimainkan di TV dengan popup.
+- Kata laluan pengaktifan dikemas kini.
+
 Versi 1.1.0
 
 - Baru: **Kawalan telefon** (ciri berbayar RM15). Ibu bapa boleh mengawal TV dari pelayar telefon melalui Wi-Fi rumah, tanpa memasang aplikasi:

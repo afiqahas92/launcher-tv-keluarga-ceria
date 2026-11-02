@@ -84,6 +84,25 @@ final class ControlServer extends NanoHTTPD {
     }
 
     private boolean tokenOk(String token) {
+        return phoneName(token) != null;
+    }
+
+    /** Nama telefon yang diluluskan untuk token ini, atau null. */
+    private String phoneName(String token) {
+        if (token == null || token.isEmpty()) return null;
+        String h = Prefs.sha("tok" + token);
+        try {
+            JSONArray a = new JSONArray(Prefs.str(c, "phones", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                if (h.equals(o.optString("hash"))) return o.optString("name");
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private boolean tokenOkOld(String token) {
         if (token == null || token.isEmpty()) return false;
         String h = Prefs.sha("tok" + token);
         try {
@@ -99,8 +118,9 @@ final class ControlServer extends NanoHTTPD {
     @Override
     public Response serve(IHTTPSession s) {
         T.load(c);
+        Map<String, String> files = new HashMap<>();
         try {
-            if (Method.POST.equals(s.getMethod())) s.parseBody(new HashMap<>());
+            if (Method.POST.equals(s.getMethod())) s.parseBody(files);
         } catch (Exception ignored) {
         }
         Map<String, String> q = s.getParms();
@@ -115,6 +135,33 @@ final class ControlServer extends NanoHTTPD {
                 case "/api/act":
                     if (!tokenOk(q.get("t"))) return unauthorized();
                     return json(act(q));
+                case "/api/mesej": {
+                    String from = phoneName(q.get("t"));
+                    if (from == null) return unauthorized();
+                    String text = q.get("text") == null ? "" : q.get("text").trim();
+                    if (text.isEmpty()) throw new IllegalArgumentException(T.t("Mesej kosong", "Empty message"));
+                    if (text.length() > 200) text = text.substring(0, 200);
+                    Popup.show(c, T.t("Mesej daripada ", "Message from ") + from, text, parse(q.get("dur"), 30), null);
+                    JSONObject o = new JSONObject();
+                    o.put("ok", true);
+                    return json(o);
+                }
+                case "/api/suara": {
+                    String from = phoneName(q.get("t"));
+                    if (from == null) return unauthorized();
+                    String tmp = files.get("f");
+                    if (tmp == null) throw new IllegalArgumentException(T.t("Tiada rakaman", "No recording"));
+                    java.io.File dest = new java.io.File(c.getCacheDir(), "suara_" + System.currentTimeMillis());
+                    try (java.io.InputStream in = new java.io.FileInputStream(tmp); java.io.OutputStream out = new java.io.FileOutputStream(dest)) {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                    Popup.show(c, T.t("Mesej suara daripada ", "Voice message from ") + from, "🔊 " + T.t("Sedang dimainkan…", "Playing…"), 0, dest);
+                    JSONObject o = new JSONObject();
+                    o.put("ok", true);
+                    return json(o);
+                }
                 case "/api/set":
                     if (!tokenOk(q.get("t"))) return unauthorized();
                     return json(set(q));
@@ -329,6 +376,12 @@ final class ControlServer extends NanoHTTPD {
                 + "yt:'" + js(T.t("Kuiz untuk YouTube", "Quiz for YouTube")) + "',nf:'" + js(T.t("Kuiz untuk Netflix", "Quiz for Netflix")) + "',auto:'" + js(T.t("TV tutup sendiri (30 minit)", "TV auto-off (30 min)")) + "',"
                 + "save:'" + js(T.t("Simpan", "Save")) + "',saved:'" + js(T.t("Disimpan ✓", "Saved ✓")) + "',done:'" + js(T.t("Siap ✓", "Done ✓")) + "',offFail:'" + js(T.t("TV tidak dapat ditutup. Hidupkan Kunci Kuiz di TV.", "Couldn't turn off the TV. Turn on Quiz Lock on the TV.")) + "',"
                 + "waSet:'" + js(T.t("NOMBOR WHATSAPP ADMIN", "ADMIN WHATSAPP NUMBER")) + "',waInfo:'" + js(T.t("Telefon baru yang minta kawalan boleh terus WhatsApp nombor ini.", "New phones requesting control can WhatsApp this number directly.")) + "',"
+                + "msgH:'" + js(T.t("MESEJ KE TV", "MESSAGE TO TV")) + "',msgPh:'" + js(T.t("Tulis mesej…", "Write a message…")) + "',msgSend:'" + js(T.t("Hantar ke TV", "Send to TV")) + "',"
+                + "msgSent:'" + js(T.t("Mesej dipaparkan di TV ✓", "Message shown on TV ✓")) + "',voice:'" + js(T.t("🎤 Rakam mesej suara", "🎤 Record a voice message")) + "',"
+                + "voiceInfo:'" + js(T.t("Perakam telefon dibuka. Selepas siap, suara terus dimainkan di TV.", "Your phone's recorder opens. When done, the voice plays on the TV.")) + "',"
+                + "voiceSent:'" + js(T.t("Mesej suara dimainkan di TV ✓", "Voice message playing on TV ✓")) + "',sending:'" + js(T.t("Menghantar…", "Sending…")) + "',"
+                + "s10:'" + js(T.t("10 saat", "10 sec")) + "',s30:'" + js(T.t("30 saat", "30 sec")) + "',sOk:'" + js(T.t("Sampai OK", "Until OK")) + "',"
+                + "q:['" + js(T.t("Masa makan!", "Dinner time!")) + "','" + js(T.t("Tutup TV, tidur", "TV off, bedtime")) + "','" + js(T.t("Kerja sekolah dulu", "Homework first")) + "','" + js(T.t("Solat dulu", "Prayer time")) + "'],"
                 + "logout:'" + js(T.t("Log keluar telefon ini", "Log out this phone")) + "',on:'" + js(T.t("HIDUP", "ON")) + "',off:'" + js(T.t("MATI", "OFF")) + "'};"
                 + "var WA='" + js(wa) + "';var tok=localStorage.getItem('tok')||'';var app=document.getElementById('app'),msg=document.getElementById('msg');"
                 + "function say(t,bad){msg.style.color=bad?'#F2A097':'#5FCB8A';msg.textContent=t||'';}"
@@ -349,7 +402,13 @@ final class ControlServer extends NanoHTTPD {
                 + "if(s.unlockLeft>0)st+='<div class=row><span class=mut>'+T.left+'</span><span class=big>'+s.unlockLeft+' '+T.min+'</span></div>';"
                 + "else if(s.pauseUntil)st+='<div class=row><span class=mut>'+T.paused+'</span><b>'+s.pauseUntil+'</b></div>';else st+='<div class=row><span class=mut>YouTube / Netflix</span><b style=color:#F2B450>'+T.locked+'</b></div>';"
                 + "if(s.lastPass)st+='<div class=row><span class=mut>'+T.last+'</span><span>'+s.lastPass+' · '+s.lastPassAgo+' '+T.ago+'</span></div>';"
-                + "app.innerHTML='<div class=card><h2>'+T.status+'</h2>'+st+'</div>'"
+                + "var dur=window.DUR===undefined?30:window.DUR;var mq=T.q.map(function(x){return '<button onclick=\"document.getElementById(\\'mt\\').value=this.textContent\">'+x+'</button>';}).join('');"
+                + "var db=[[10,T.s10],[30,T.s30],[0,T.sOk]].map(function(d){return '<button class='+(d[0]==dur?'p':'')+' onclick=\"window.DUR='+d[0]+';load()\">'+d[1]+'</button>';}).join('');"
+                + "app.innerHTML='<div class=card><h2>'+T.msgH+'</h2>'+mq+'<textarea id=mt rows=3 maxlength=200 placeholder=\"'+T.msgPh+'\" style=\"font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #2E4448;background:#0F1B1E;color:#F4F1EA;margin:8px 0\">'+(window.MT||'')+'</textarea>'"
+                + "+db+'<br><button class=p style=width:100% onclick=sendMsg()>'+T.msgSend+'</button>'"
+                + "+'<label style=\"display:block;margin-top:12px\"><span class=mut>'+T.voiceInfo+'</span><input type=file accept=\"audio/*\" capture onchange=sendVoice(this) style=display:none id=vf></label>'"
+                + "+'<button style=width:100% onclick=\"document.getElementById(\\'vf\\').click()\">'+T.voice+'</button></div>'"
+                + "+'<div class=card><h2>'+T.status+'</h2>'+st+'</div>'"
                 + "+'<div class=card><h2>'+T.watch+'</h2><button class=p onclick=\"act(\\'unlock\\',{min:30})\">30 '+T.min+'</button><button class=p onclick=\"act(\\'unlock\\',{min:60})\">60 '+T.min+'</button>"
                 + "<button class=p onclick=\"act(\\'unlock\\',{min:0})\">'+T.untilLock+'</button><br><button class=d onclick=\"act(\\'lock\\',{})\">'+T.lockNow+'</button></div>'"
                 + "+'<div class=card><h2>'+T.pause+'</h2><button onclick=\"act(\\'pause\\',{h:1})\">'+T.h1+'</button><button onclick=\"act(\\'pause\\',{h:3})\">'+T.h3+'</button>"
@@ -367,8 +426,12 @@ final class ControlServer extends NanoHTTPD {
                 + "async function tog(k,v){var m={yt:'kuizYt',nf:'kuizNf',auto:'autoOff'};var o={t:tok};o[m[k]]=v;try{render(await call('/api/set',enc(o)));say(T.saved);}catch(e){}}"
                 + "async function saveQ(){var o={t:tok,numQ:document.getElementById('numQ').value,pass:document.getElementById('pass').value,reward:document.getElementById('reward').value};try{render(await call('/api/set',enc(o)));say(T.saved);}catch(e){}}"
                 + "async function saveWa(){try{var s=await call('/api/set',enc({t:tok,wa:document.getElementById('wa').value}));WA=s.wa;render(s);say(T.saved);}catch(e){}}"
+                + "async function sendMsg(){var t=document.getElementById('mt').value.trim();if(!t)return;window.MT='';say(T.sending);"
+                + "try{var r=await call('/api/mesej',enc({t:tok,text:t,dur:(window.DUR===undefined?30:window.DUR)}));say(r.ok?T.msgSent:String(r.error||''),!r.ok);document.getElementById('mt').value='';}catch(e){}}"
+                + "async function sendVoice(inp){if(!inp.files.length)return;say(T.sending);var d=new FormData();d.append('f',inp.files[0]);"
+                + "try{var r=await fetch('/api/suara?t='+encodeURIComponent(tok),{method:'POST',body:d});say(r.ok?T.voiceSent:await r.text(),!r.ok);}catch(e){say(String(e),true);}inp.value='';}"
                 + "function logout(){localStorage.removeItem('tok');tok='';showReq();}"
-                + "setInterval(function(){if(tok&&!document.querySelector('input:focus'))load();},8000);if(tok)load();else showReq();"
+                + "setInterval(function(){if(tok&&!document.querySelector('input:focus,textarea:focus'))load();},8000);if(tok)load();else showReq();"
                 + "</script></body></html>";
     }
 }

@@ -9,7 +9,7 @@ import android.content.Context;
 final class Lesen {
     static final String HARGA = "RM15";
     static final String WA_PEMBUAT = "60199409950";
-    private static final String HASH = "04b77d787a237ef9e3b095d1f619832642b3a378a1d8c7a7d7c2fbc340dd5bc9";
+    private static final String HASH = "20f1c6806049466d23f89b21246081590988dbaef19082476ea45f38ee5199e5";
     private static final int MAKS_SALAH = 5;
     private static final long KUNCI_MS = 30 * 60_000L;
 

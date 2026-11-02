@@ -134,6 +134,7 @@ public class KawalanActivity extends Activity {
         LinearLayout right = Ui.vbox(this);
         right.addView(Ui.text(this, T.t("Kata laluan pengaktifan", "Activation password"), 16, Ui.TEKS, true));
         pad = new PinPad(this);
+        pad.setMax(12);
         long kunci = Lesen.minitDikunci(this);
         pad.setHint(kunci > 0 ? T.t("Terlalu banyak cubaan. Cuba lagi dalam ", "Too many attempts. Try again in ") + kunci + T.t(" minit.", " minutes.")
                 : T.t("Masukkan kata laluan", "Enter the password"), kunci > 0);
