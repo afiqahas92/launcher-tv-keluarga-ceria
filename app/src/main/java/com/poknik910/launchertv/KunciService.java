@@ -81,7 +81,6 @@ public class KunciService extends AccessibilityService {
         if (SystemClock.elapsedRealtime() < BOOT_GRACE_MS) goHome();
         h.post(timer);
         ControlServer.ensure(this);
-        Jauh.mula(this);
     }
 
     @Override
@@ -122,7 +121,6 @@ public class KunciService extends AccessibilityService {
             warned = false;
             fgSince = System.currentTimeMillis();
             fgPkg = p;
-            Jauh.hantarStatusAsync(this);
         }
         checkLock();
     }
@@ -156,7 +154,6 @@ public class KunciService extends AccessibilityService {
                 }
             } catch (Exception ignored) {
             }
-            if (++tick % 6 == 0) Jauh.hantarStatusAsync(KunciService.this);
             h.postDelayed(this, 20_000);
         }
     };

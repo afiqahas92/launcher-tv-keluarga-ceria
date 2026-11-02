@@ -1,3 +1,7 @@
+Versi 1.2.2
+
+- Kemas kini dalaman: Kawalan telefon kekal melalui Wi-Fi rumah (mesej, mesej suara, buka/kunci YouTube, jeda kuiz, tutup TV).
+
 Versi 1.2.1
 
 - Home screen kini bertukar mood ikut cuaca sebenar: cerah/panas memberi cahaya kuning keemasan, mendung jadi kelabu, hujan jadi biru sejuk dengan titisan hujan, dan ribut petir lebih gelap. Hujan hanya muncul bila cuaca betul-betul hujan.

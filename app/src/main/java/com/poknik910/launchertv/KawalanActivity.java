@@ -29,7 +29,6 @@ public class KawalanActivity extends Activity {
             return;
         }
         ControlServer.ensure(this);
-        Jauh.mula(this);
         String ip = WallpaperActivity.ip();
         String url = ip == null ? null : "http://" + ip + ":" + ControlServer.PORT + "/";
 
@@ -88,19 +87,9 @@ public class KawalanActivity extends Activity {
         rp.setMargins(Ui.dp(this, 28), 0, 0, 0);
         cols.addView(right, rp);
 
-        LinearLayout foot = Ui.hbox(this);
-        TextView note = Ui.text(this, T.t("Telefon yang diluluskan boleh membuka \"Kawalan dari jauh\" untuk mesej, walkie-talkie dan pantau dari luar rumah.",
-                "Approved phones can open \"Remote control\" for messages, walkie-talkie and monitoring from outside the home."), 12, Ui.PUDAR, false);
-        foot.addView(note, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        Button tukar = Ui.button(this, T.t("Tukar kunci jauh", "Reset remote key"), false);
-        tukar.setTextSize(12);
-        tukar.setOnClickListener(v -> new AlertDialog.Builder(this)
-                .setMessage(T.t("Semua telefon akan terputus dari kawalan jauh dan perlu membuka pautan baru dari halaman kawalan di rumah. Teruskan?",
-                        "All phones will lose remote control and must open the new link from the home control page. Continue?"))
-                .setPositiveButton(T.t("Tukar", "Reset"), (d, w) -> Jauh.tukarKunci(this))
-                .setNegativeButton(T.t("Batal", "Cancel"), null).show());
-        foot.addView(tukar);
-        root.addView(foot);
+        TextView note = Ui.text(this, T.t("Kawalan hanya berfungsi bila telefon menggunakan Wi-Fi rumah yang sama dengan TV.",
+                "Control only works when the phone is on the same home Wi-Fi as the TV."), 12, Ui.PUDAR, false);
+        root.addView(note);
         setContentView(root);
         waBtn.requestFocus();
     }

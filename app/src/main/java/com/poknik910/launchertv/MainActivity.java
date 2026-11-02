@@ -278,7 +278,6 @@ public class MainActivity extends Activity {
         resumed = true;
         T.load(this);
         ControlServer.ensure(this);
-        Jauh.mula(this);
         if (builtLang != T.en()) {
             recreate();
             return;
