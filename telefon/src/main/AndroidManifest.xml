@@ -17,6 +17,15 @@
         <package android:name="com.facebook.katana" />
         <package android:name="com.facebook.lite" />
         <package android:name="com.roblox.client" />
+        <package android:name="com.android.vending" />
+        <package android:name="com.shopee.my" />
+        <package android:name="com.shopee.id" />
+        <package android:name="com.shopee.sg" />
+        <package android:name="com.shopee.ph" />
+        <package android:name="com.shopee.th" />
+        <package android:name="com.shopee.vn" />
+        <package android:name="com.shopee.tw" />
+        <package android:name="com.shopee.br" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />

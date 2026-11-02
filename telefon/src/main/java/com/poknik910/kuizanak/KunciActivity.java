@@ -92,7 +92,7 @@ public class KunciActivity extends Activity {
         ct.setLetterSpacing(0.12f);
         card.addView(ct);
         GridLayout g = new GridLayout(this);
-        g.setColumnCount(4);
+        g.setColumnCount(3);
         for (int i = 0; i < Apps.GROUPS.length; i++) {
             boolean on = Prefs.lockOn(this, Apps.GROUPS[i]);
             LinearLayout cell = Ui.vbox(this);
@@ -104,7 +104,7 @@ public class KunciActivity extends Activity {
             TextView nm = Ui.text(this, Apps.NAMES[i], 11, on ? 0xFFC9D2D0 : Ui.PUDAR, false);
             nm.setPadding(0, dp(6), 0, 0);
             cell.addView(nm);
-            GridLayout.LayoutParams p = new GridLayout.LayoutParams(GridLayout.spec(0), GridLayout.spec(i, 1f));
+            GridLayout.LayoutParams p = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3, 1f));
             p.width = 0;
             p.topMargin = dp(10);
             g.addView(cell, p);

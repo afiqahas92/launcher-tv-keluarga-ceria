@@ -6,17 +6,24 @@ import android.content.pm.PackageManager;
 
 /** Kumpulan aplikasi yang dikunci, dan aplikasi sistem yang dilindungi dengan PIN. */
 final class Apps {
-    static final String[] GROUPS = {"youtube", "tiktok", "facebook", "roblox"};
-    static final String[] NAMES = {"YouTube", "TikTok", "Facebook", "Roblox"};
-    static final int[] COLORS = {0xFFE8443B, 0xFF20D5EC, 0xFF3B6FE0, 0xFF9AA5B1};
-    static final String[] LETTERS = {"Y", "T", "f", "R"};
+    static final String[] GROUPS = {"youtube", "tiktok", "facebook", "roblox", "playstore", "shopee"};
+    static final String[] NAMES = {"YouTube", "TikTok", "Facebook", "Roblox", "Play Store", "Shopee"};
+    static final int[] COLORS = {0xFFE8443B, 0xFF20D5EC, 0xFF3B6FE0, 0xFF9AA5B1, 0xFF01875F, 0xFFEE4D2D};
+    static final String[] LETTERS = {"Y", "T", "f", "R", "P", "S"};
 
     private static final String[][] PKGS = {
             {"com.google.android.youtube", "app.revanced.android.youtube", "com.vanced.android.youtube"},
             {"com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.zhiliaoapp.musically.go", "com.ss.android.ugc.tiktok.lite"},
             {"com.facebook.katana", "com.facebook.lite"},
-            {"com.roblox.client"}
+            {"com.roblox.client"},
+            {"com.android.vending"},
+            {"com.shopee.my", "com.shopee.id", "com.shopee.sg", "com.shopee.ph", "com.shopee.th", "com.shopee.vn", "com.shopee.tw", "com.shopee.br"}
     };
+
+    /** "YouTube, TikTok, Facebook, Roblox, Play Store, Shopee" */
+    static String senarai() {
+        return String.join(", ", NAMES);
+    }
 
     /** Tetapan dan skrin nyahpasang/pasang aplikasi: perlu PIN bila "Lindungi Tetapan" hidup. */
     private static final String[] PROTECTED = {

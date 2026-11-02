@@ -1,4 +1,9 @@
-Kuiz Anak (aplikasi telefon) 1.0.0
+Kuiz Anak (aplikasi telefon) 1.1.0
+
+- Baru: **Play Store** dan **Shopee** kini turut dikunci sehingga anak lulus kuiz. Ia boleh dimatikan satu per satu di Tetapan ibu bapa.
+- Telefon yang sudah dipasang akan menerima kemas kini ini secara automatik.
+
+Versi 1.0.0
 
 Pasang fail **kuiz-anak-telefon.apk** di telefon Android anak.
 

@@ -160,7 +160,7 @@ public class SetupActivity extends Activity {
         root.addView(step(true, T.t("PIN admin & kod pemulihan", "Admin PIN & recovery code"), T.t("Disimpan", "Saved")));
         root.addView(step(true, T.t("Anak: ", "Child: ") + Prefs.childName(this) + " · " + Prefs.childAge(this) + T.t(" tahun", " years"),
                 T.t("Soalan ikut tahap ", "Questions at level ") + Prefs.level(Prefs.childAge(this))));
-        root.addView(step(true, T.t("Aplikasi dikunci", "Locked apps"), "YouTube, TikTok, Facebook, Roblox"));
+        root.addView(step(true, T.t("Aplikasi dikunci", "Locked apps"), Apps.senarai()));
         root.addView(step(on, T.t("Hidupkan \"Kunci Kuiz Anak\"", "Turn on \"Kunci Kuiz Anak\""),
                 T.t("Tetapan › Kebolehcapaian › Aplikasi dipasang › Kunci Kuiz Anak › Hidup",
                         "Settings › Accessibility › Installed apps › Kunci Kuiz Anak › On")));
