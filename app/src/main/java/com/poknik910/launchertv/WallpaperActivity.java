@@ -37,8 +37,9 @@ public class WallpaperActivity extends Activity {
         super.onCreate(b);
         T.load(this);
         pin = String.valueOf(1000 + new SecureRandom().nextInt(9000));
+        String ralat = mulaPelayan();
         String ip = ip();
-        String url = ip == null ? null : "http://" + ip + ":8080/?pin=" + pin;
+        String url = ip == null || port == 0 ? null : "http://" + ip + ":" + port + "/?pin=" + pin;
 
         LinearLayout root = Ui.screen(this);
         root.setPadding(dp(44), dp(28), dp(44), dp(18));
@@ -78,7 +79,7 @@ public class WallpaperActivity extends Activity {
         if (url != null) qrImg.setImageBitmap(qr(url, 600));
         qr.addView(qrImg, new LinearLayout.LayoutParams(dp(210), dp(210)));
         qr.addView(Ui.text(this, url == null ? T.t("TV tidak bersambung ke Wi-Fi", "TV is not connected to Wi-Fi") : T.t("Atau taip di pelayar telefon:", "Or type in your phone's browser:"), 12, Ui.PUDAR, false));
-        if (ip != null) qr.addView(Ui.text(this, ip + ":8080", 18, Ui.TEKS, true));
+        if (ip != null && port != 0) qr.addView(Ui.text(this, ip + ":" + port, 18, Ui.TEKS, true));
         TextView pinTv = Ui.text(this, T.t("Kod PIN: ", "PIN code: ") + pin, 16, Ui.KUNING, true);
         pinTv.setBackground(Ui.round(this, 0xFF1B2630, 999));
         pinTv.setPadding(dp(16), dp(6), dp(16), dp(6));
@@ -127,12 +128,42 @@ public class WallpaperActivity extends Activity {
         refresh();
         slaid.requestFocus();
 
-        server = new PhoneServer(this, pin, type -> runOnUiThread(this::refresh));
-        try {
-            server.start();
-        } catch (Exception e) {
-            received.setText(T.t("Pelayan tidak dapat dimulakan: ", "Server could not start: ") + e.getMessage());
+        if (ralat != null) received.setText(T.t("Pelayan tidak dapat dimulakan: ", "Server could not start: ") + ralat);
+    }
+
+    /** Pelayan yang sedang berjalan (dari skrin ini atau salinan lama yang belum ditutup). */
+    private static PhoneServer berjalan;
+    private int port;
+
+    /** Hentikan pelayan lama, kemudian cuba beberapa port jika 8080 digunakan aplikasi lain. */
+    private String mulaPelayan() {
+        synchronized (WallpaperActivity.class) {
+            if (berjalan != null) {
+                try { berjalan.stop(); } catch (Exception ignored) { }
+                berjalan = null;
+            }
+            String ralat = null;
+            for (int p : new int[]{8080, 8088, 8090, 8180, 8280}) {
+                PhoneServer s = new PhoneServer(this, pin, p, type -> runOnUiThread(this::refresh));
+                try {
+                    s.start();
+                    server = s;
+                    berjalan = s;
+                    port = p;
+                    return null;
+                } catch (Exception e) {
+                    ralat = e.getMessage();
+                }
+            }
+            return ralat;
         }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Tutup skrin ini bila pengguna keluar (contohnya tekan Home), supaya port dilepaskan.
+        if (!isChangingConfigurations()) finish();
     }
 
     private int dp(float v) { return Ui.dp(this, v); }
@@ -228,6 +259,9 @@ public class WallpaperActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (server != null) server.stop();
+        synchronized (WallpaperActivity.class) {
+            if (server != null) server.stop();
+            if (berjalan == server) berjalan = null;
+        }
     }
 }

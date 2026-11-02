@@ -25,8 +25,8 @@ final class PhoneServer extends NanoHTTPD {
     private final String pin;
     private final Listener listener;
 
-    PhoneServer(Context c, String pin, Listener l) {
-        super(8080);
+    PhoneServer(Context c, String pin, int port, Listener l) {
+        super(port);
         this.c = c.getApplicationContext();
         this.pin = pin;
         this.listener = l;

@@ -1,3 +1,7 @@
+Versi 1.2.4
+
+- Dibaiki: skrin Tukar wallpaper kadang-kadang memaparkan "Pelayan tidak dapat dimulakan (Address already in use)" dan telefon tidak dapat membuka halaman selepas imbas QR. Pelayan lama kini dihentikan dahulu, dan port lain digunakan secara automatik jika 8080 sedang digunakan.
+
 Versi 1.2.3
 
 - Profil anak kini perlu PIN admin sebelum kuiz bermula, supaya anak tidak boleh guna profil adik-beradik lain. Boleh dimatikan di Panel Admin › PIN untuk profil anak.
