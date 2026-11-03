@@ -1,4 +1,8 @@
-Kuiz Anak (aplikasi telefon) 1.3.0
+Kuiz Anak (aplikasi telefon) 1.3.1
+
+- Pautan muat turun tetap yang sentiasa memberi versi terbaru: https://github.com/poknik910-cyber/launcher-tv-keluarga-ceria/releases/download/telefon/kuiz-anak-telefon.apk
+
+Versi 1.3.0
 
 - Baru: ibu bapa boleh **menambah aplikasi lain** untuk dikunci dengan kuiz, contohnya permainan atau aplikasi video lain. Pergi ke Tetapan ibu bapa › Aplikasi yang perlu kuiz › **+ Tambah aplikasi lain**, kemudian pilih aplikasi daripada senarai.
 - Aplikasi tambahan boleh dimatikan sementara atau dibuang daripada senarai pada bila-bila masa.

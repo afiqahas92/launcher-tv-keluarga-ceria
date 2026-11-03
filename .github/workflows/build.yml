@@ -108,3 +108,14 @@ jobs:
           files: kuiz-anak-telefon.apk
           body_path: telefon/CHANGELOG.md
           make_latest: false
+
+      # Pautan tetap untuk telefon: .../releases/download/telefon/kuiz-anak-telefon.apk sentiasa versi terbaru.
+      - name: Kemas kini pautan tetap aplikasi telefon
+        if: env.TERBIT_TELEFON == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view telefon >/dev/null 2>&1; then
+            gh release create telefon --title "Kuiz Anak (telefon) - pautan tetap" --notes "Pautan ini sentiasa memberi versi terbaru aplikasi telefon Kuiz Anak." --latest=false
+          fi
+          gh release upload telefon kuiz-anak-telefon.apk --clobber
