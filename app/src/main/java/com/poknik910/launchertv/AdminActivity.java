@@ -74,6 +74,14 @@ public class AdminActivity extends Activity {
             rebuildLater();
         }, 5));
 
+        section(T.t("Subjek kuiz", "Quiz subjects"));
+        TextView sn = Ui.text(this, T.t("Soalan bergilir antara subjek yang dipilih, ikut umur anak (KSSR/KSSM). Soalan tidak berulang sehingga semua soalan habis.",
+                "Questions rotate between the chosen subjects, by the child's age (KSSR/KSSM). Questions don't repeat until all have been used."), 13, Ui.PUDAR, false);
+        list.addView(sn);
+        for (String id : Soalan.SUBJEK) {
+            list.addView(toggle(Soalan.nama(id), T.t("DIPILIH", "SELECTED"), T.t("TIDAK DIPILIH", "NOT SELECTED"), "subj_" + id, true));
+        }
+
         LinearLayout pause = card();
         pause.addView(Ui.text(this, T.t("Matikan kuiz sementara (semua aplikasi)", "Pause the quiz temporarily (all apps)"), 16, Ui.TEKS, true));
         LinearLayout chips = Ui.hbox(this);
@@ -181,6 +189,10 @@ public class AdminActivity extends Activity {
         };
         paint.run();
         row.setOnClickListener(v -> {
+            if (key.startsWith("subj_") && Prefs.bool(this, key, def) && Soalan.aktif(this).size() <= 1) {
+                android.widget.Toast.makeText(this, T.t("Pilih sekurang-kurangnya satu subjek", "Choose at least one subject"), android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
             Prefs.putBool(this, key, !Prefs.bool(this, key, def));
             paint.run();
             if (key.equals("azanOn")) AzanScheduler.scheduleNext(this);

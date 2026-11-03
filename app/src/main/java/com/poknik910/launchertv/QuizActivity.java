@@ -143,17 +143,18 @@ public class QuizActivity extends Activity {
             fill.setLayoutParams(p);
         });
         subjekRow.removeAllViews();
-        int now = (n - 1) % Soalan.JUMLAH_SUBJEK;
+        String now = bank.subjekKe(n);
         TextView lbl = Ui.text(this, T.t("Subjek bergilir:", "Rotating subjects:"), 11, Ui.PUDAR, false);
         lbl.setPadding(0, 0, dp(6), 0);
         subjekRow.addView(lbl);
-        for (int i = 0; i < Soalan.JUMLAH_SUBJEK; i++) {
-            TextView t = Ui.text(this, Soalan.namaSubjekKe(i), 11, i == now ? Ui.GELAP : Ui.PUDAR, true);
-            t.setBackground(i == now ? Ui.round(this, Ui.KUNING, 999) : Ui.outline(this, 0, Ui.GARIS, 1, 999));
+        for (String id : bank.subjek()) {
+            boolean on = id.equals(now);
+            TextView t = Ui.text(this, Soalan.nama(id), 11, on ? Ui.GELAP : Ui.PUDAR, true);
+            t.setBackground(on ? Ui.round(this, Ui.KUNING, 999) : Ui.outline(this, 0, Ui.GARIS, 1, 999));
             t.setPadding(dp(10), dp(4), dp(10), dp(4));
             subjekRow.addView(t, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 6, 0));
         }
-        tag.setText(Soalan.namaSubjek(n) + " · " + Prefs.level(child.age));
+        tag.setText(Soalan.nama(now) + " · " + Prefs.level(child.age));
         soalan.setText(cur.teks);
         for (int i = 0; i < 4; i++) {
             btn[i].setText(i < cur.pilihan.length ? cur.pilihan[i] : "");

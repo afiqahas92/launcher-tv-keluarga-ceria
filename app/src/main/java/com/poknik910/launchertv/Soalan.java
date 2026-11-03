@@ -8,23 +8,34 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
 /**
- * Soalan kuiz mengikut umur. Subjek bergilir: BM → Arab → Matematik → Sains → Pendidikan Islam.
- * Matematik dijana secara rawak (tidak berulang); subjek lain dari assets/soalan.json, dicampur setiap kuiz.
+ * Soalan kuiz mengikut umur (tahap KSSR/KSSM). Subjek bergilir mengikut pilihan ibu bapa.
+ * Matematik dijana secara rawak; subjek lain dari assets/soalan.json.
+ * Soalan yang sudah keluar diingat supaya tidak berulang sehingga semua soalan dalam subjek itu habis.
  */
 final class Soalan {
-    static final String[] SUBJEK = {"bm", "arab", "math", "sains", "pi"};
-    private static final String[] NAMA_MS = {"Bahasa Melayu", "Bahasa Arab", "Matematik", "Sains", "Pendidikan Islam"};
-    private static final String[] NAMA_EN = {"Malay Language", "Arabic", "Mathematics", "Science", "Islamic Studies"};
-    static final int JUMLAH_SUBJEK = 5;
+    static final String[] SUBJEK = {"bm", "english", "math", "sains", "arab", "jawi", "pi"};
+    private static final String[] NAMA_MS = {"Bahasa Melayu", "Bahasa Inggeris", "Matematik", "Sains", "Bahasa Arab", "Jawi", "Pendidikan Islam"};
+    private static final String[] NAMA_EN = {"Malay Language", "English", "Mathematics", "Science", "Arabic", "Jawi", "Islamic Studies"};
 
-    static String namaSubjekKe(int i) {
-        return (T.en() ? NAMA_EN : NAMA_MS)[i % JUMLAH_SUBJEK];
+    static String nama(String id) {
+        for (int i = 0; i < SUBJEK.length; i++) if (SUBJEK[i].equals(id)) return (T.en() ? NAMA_EN : NAMA_MS)[i];
+        return id;
+    }
+
+    /** Subjek yang dipilih oleh ibu bapa (sekurang-kurangnya satu). */
+    static List<String> aktif(Context c) {
+        List<String> out = new ArrayList<>();
+        for (String s : SUBJEK) if (Prefs.bool(c, "subj_" + s, true)) out.add(s);
+        if (out.isEmpty()) out.add("math");
+        return out;
     }
 
     static final class Q {
@@ -35,51 +46,98 @@ final class Soalan {
     }
 
     private final Random r = new Random();
+    private final Context ctx;
     private final String band;
+    private final List<String> subjek;
     private final Map<String, List<Q>> deck = new HashMap<>();
     private final Map<String, Integer> pos = new HashMap<>();
+    private final Set<String> mathUsed = new HashSet<>();
 
     Soalan(Context c, int age) {
+        ctx = c.getApplicationContext();
         band = age <= 6 ? "a" : (age <= 9 ? "b" : (age <= 12 ? "c" : (age <= 15 ? "d" : "e")));
+        subjek = aktif(c);
         try {
             JSONObject b = new JSONObject(Harian.asset(c, "soalan.json")).getJSONObject(band);
-            for (String s : new String[]{"bm", "arab", "sains", "pi"}) {
-                List<Q> list = new ArrayList<>();
+            for (String s : subjek) {
+                if (s.equals("math")) continue;
                 JSONArray a = b.optJSONArray(s);
-                if (a != null) {
-                    for (int i = 0; i < a.length(); i++) {
-                        JSONObject o = a.getJSONObject(i);
-                        JSONArray op = o.getJSONArray("o");
-                        String[] opts = new String[op.length()];
-                        for (int k = 0; k < op.length(); k++) opts[k] = op.getString(k);
-                        list.add(make(s, o.getString("q"), opts, o.optInt("a", 0)));
-                    }
+                if (a == null) continue;
+                Set<String> seen = seen(s);
+                List<Q> baru = new ArrayList<>(), lama = new ArrayList<>();
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    JSONArray op = o.getJSONArray("o");
+                    String[] opts = new String[op.length()];
+                    for (int k = 0; k < op.length(); k++) opts[k] = op.getString(k);
+                    Q q = make(s, o.getString("q"), opts, o.optInt("a", 0));
+                    (seen.contains(id(q)) ? lama : baru).add(q);
                 }
-                Collections.shuffle(list, r);
-                deck.put(s, list);
+                // Semua soalan sudah keluar: mula pusingan baharu.
+                if (baru.isEmpty()) {
+                    baru.addAll(lama);
+                    lama.clear();
+                    Prefs.p(c).edit().remove(seenKey(s)).apply();
+                }
+                Collections.shuffle(baru, r);
+                Collections.shuffle(lama, r);
+                baru.addAll(lama);
+                deck.put(s, baru);
                 pos.put(s, 0);
             }
         } catch (Exception ignored) {
         }
     }
 
+    List<String> subjek() {
+        return subjek;
+    }
+
+    /** Subjek bagi soalan ke-n (bermula 1). */
+    String subjekKe(int n) {
+        return subjek.get((n - 1) % subjek.size());
+    }
+
     /** Soalan ke-n (bermula 1). */
     Q get(int n) {
-        String s = SUBJEK[(n - 1) % SUBJEK.length];
-        if (s.equals("math")) return math();
+        String s = subjekKe(n);
+        if (s.equals("math")) return mathUnik();
         List<Q> list = deck.get(s);
-        if (list == null || list.isEmpty()) return math();
+        if (list == null || list.isEmpty()) return mathUnik();
         int p = pos.get(s);
         if (p >= list.size()) {
             Collections.shuffle(list, r);
             p = 0;
         }
         pos.put(s, p + 1);
-        return shuffled(list.get(p));
+        Q q = list.get(p);
+        tandaSudahKeluar(q);
+        return shuffled(q);
     }
 
-    static String namaSubjek(int n) {
-        return namaSubjekKe(n - 1);
+    private Q mathUnik() {
+        Q q = math();
+        for (int i = 0; i < 30 && mathUsed.contains(q.teks); i++) q = math();
+        mathUsed.add(q.teks);
+        return q;
+    }
+
+    private String seenKey(String s) {
+        return "seen_" + band + "_" + s;
+    }
+
+    private Set<String> seen(String s) {
+        return new HashSet<>(Prefs.p(ctx).getStringSet(seenKey(s), new HashSet<>()));
+    }
+
+    private void tandaSudahKeluar(Q q) {
+        Set<String> set = seen(q.subjek);
+        set.add(id(q));
+        Prefs.p(ctx).edit().putStringSet(seenKey(q.subjek), set).apply();
+    }
+
+    private static String id(Q q) {
+        return Integer.toHexString((q.teks + "|" + q.pilihan[q.jawapan]).hashCode());
     }
 
     private Q make(String subjek, String teks, String[] opts, int ans) {
@@ -158,7 +216,7 @@ final class Soalan {
                 } else if (t == 1) {
                     int p = new int[]{10, 20, 25, 50, 75}[r.nextInt(5)];
                     int base = rnd(2, 9) * 100;
-                    return numeric(p + "% daripada " + base + " = ?", base * p / 100, 50);
+                    return numeric(p + T.t("% daripada ", "% of ") + base + " = ?", base * p / 100, 50);
                 } else if (t == 2) {
                     int a = rnd(12, 49), b = rnd(3, 9);
                     return numeric(a + " × " + b + " = ?", a * b, 20);

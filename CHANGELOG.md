@@ -1,3 +1,11 @@
+Versi 1.3.0
+
+- Mod Kuiz kini ada kira-kira 860 soalan bagi 5 tahap umur (Prasekolah hingga Tingkatan 4–5), disusun mengikut topik KSSR/KSSM. Soalan Pendidikan Islam mengikut pegangan Ahli Sunnah wal Jamaah dan mazhab Syafie seperti yang digunakan oleh JAKIM. Soalan Matematik dijana secara automatik.
+- Subjek baharu: **Bahasa Inggeris** dan **Jawi**. Kini ada 7 subjek.
+- Admin boleh memilih subjek kuiz di Panel Admin › Subjek kuiz.
+- Soalan tidak lagi berulang. Soalan hanya keluar semula selepas semua soalan dalam subjek itu habis.
+- Jumpa soalan yang salah? WhatsApp +60199409950 supaya dibetulkan.
+
 Versi 1.2.4
 
 - Dibaiki: skrin Tukar wallpaper kadang-kadang memaparkan "Pelayan tidak dapat dimulakan (Address already in use)" dan telefon tidak dapat membuka halaman selepas imbas QR. Pelayan lama kini dihentikan dahulu, dan port lain digunakan secara automatik jika 8080 sedang digunakan.

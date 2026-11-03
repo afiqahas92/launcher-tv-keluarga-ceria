@@ -47,7 +47,7 @@ Tetapan (ikon gear) › **Tukar wallpaper & azan** › imbas kod QR dengan kamer
 ## Mod Kuiz
 
 - Soalan ikut umur anak (5–17 tahun): Prasekolah, Tahun 1–6, Tingkatan 1–5
-- Subjek bergilir: Bahasa Melayu → Bahasa Arab → Matematik → Sains → Pendidikan Islam
+- 7 subjek bergilir (Bahasa Melayu, Bahasa Inggeris, Matematik, Sains, Bahasa Arab, Jawi, Pendidikan Islam). Admin boleh pilih subjek. Kira-kira 860 soalan ikut tahap KSSR/KSSM, tidak berulang sehingga semua habis
 - Tetapan asal: 50 soalan, perlu 45 betul, tonton 30 minit. Semua boleh diubah dalam **Panel Admin**
 - Admin boleh matikan kuiz untuk YouTube atau Netflix, atau matikan sementara (1 jam, 3 jam, sehingga esok)
 - Bank soalan ada dalam `app/src/main/assets/soalan.json` dan boleh ditambah
