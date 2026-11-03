@@ -60,9 +60,9 @@ Untuk mengaktifkan: di TV, buka **Tetapan › Kawalan telefon**, imbas kod QR un
 
 ## Aplikasi telefon anak: Kuiz Anak
 
-Aplikasi berasingan untuk **telefon Android anak**. YouTube, TikTok, Facebook, Roblox, Play Store dan Shopee dikunci sehingga anak lulus kuiz ikut umur. Tetapannya sama seperti di TV: 50 soalan, lulus 45, dan masa main 30 minit. Semua ini boleh diubah oleh ibu bapa.
+Aplikasi berasingan untuk **telefon Android anak**. YouTube, TikTok, Facebook, Roblox, Play Store dan Shopee dikunci sehingga anak lulus kuiz ikut umur. Ada 7 subjek yang boleh dipilih oleh ibu bapa: Bahasa Melayu, Bahasa Inggeris, Matematik, Sains, Bahasa Arab, Jawi dan Pendidikan Islam. Soalan disusun ikut tahap KSSR/KSSM dan tidak berulang. Tetapannya sama seperti di TV: 50 soalan, lulus 45, dan masa main 30 minit. Semua ini boleh diubah oleh ibu bapa.
 
-**[⬇ Muat turun Kuiz Anak untuk telefon](https://github.com/poknik910-cyber/launcher-tv-keluarga-ceria/releases/download/telefon-v1.1.1/kuiz-anak-telefon.apk)** (versi terbaru disenaraikan di [halaman Releases](https://github.com/poknik910-cyber/launcher-tv-keluarga-ceria/releases))
+**[⬇ Muat turun Kuiz Anak untuk telefon](https://github.com/poknik910-cyber/launcher-tv-keluarga-ceria/releases/download/telefon-v1.2.0/kuiz-anak-telefon.apk)** (versi terbaru disenaraikan di [halaman Releases](https://github.com/poknik910-cyber/launcher-tv-keluarga-ceria/releases))
 
 Cara pasang:
 

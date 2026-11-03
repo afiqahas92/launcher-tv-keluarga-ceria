@@ -1,4 +1,12 @@
-Kuiz Anak (aplikasi telefon) 1.1.1
+Kuiz Anak (aplikasi telefon) 1.2.0
+
+- Soalan jauh lebih banyak: kira-kira 860 soalan baharu bagi 5 tahap umur (Prasekolah, Tahun 1–3, Tahun 4–6, Tingkatan 1–3, Tingkatan 4–5), disusun mengikut topik KSSR/KSSM. Soalan Pendidikan Islam mengikut pegangan Ahli Sunnah wal Jamaah dan mazhab Syafie seperti yang digunakan oleh JAKIM. Soalan Matematik dijana secara automatik dan tidak terhad.
+- Subjek baharu: **Bahasa Inggeris** dan **Jawi**. Kini ada 7 subjek: Bahasa Melayu, Bahasa Inggeris, Matematik, Sains, Bahasa Arab, Jawi dan Pendidikan Islam.
+- Ibu bapa boleh memilih subjek kuiz di Tetapan ibu bapa › Subjek kuiz.
+- Soalan tidak lagi berulang. Soalan yang sudah keluar diingat, dan hanya keluar semula selepas semua soalan dalam subjek itu habis.
+- Jumpa soalan yang salah? WhatsApp +60199409950 supaya dibetulkan.
+
+Versi 1.1.1
 
 - Dibaiki: kuiz bermula semula selepas menjawab soalan. Kini kuiz berjalan hingga habis tanpa diganggu.
 

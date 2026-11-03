@@ -109,6 +109,29 @@ public class AdminActivity extends Activity {
                 () -> Prefs.putNum(this, "reward", Math.min(180, Prefs.rewardMinutes(this) + 10))));
         root.addView(kuiz, gap(16));
 
+        // Subjek
+        LinearLayout subj = card();
+        subj.addView(head(T.t("SUBJEK KUIZ", "QUIZ SUBJECTS")));
+        TextView sn = Ui.text(this, T.t("Soalan bergilir antara subjek yang dipilih, ikut tahap ", "Questions rotate between the chosen subjects, at level ")
+                + Prefs.level(Prefs.childAge(this)) + T.t(". Soalan tidak berulang sehingga semua soalan habis.", ". Questions don't repeat until all have been used."), 13, 0xFFC9D2D0, false);
+        sn.setPadding(0, 0, 0, dp(4));
+        subj.addView(sn);
+        for (String id : Soalan.SUBJEK) {
+            boolean on = Prefs.bool(this, "subj_" + id, true);
+            Switch sw = sw(Soalan.nama(id), on ? T.t("Dipilih", "Selected") : T.t("Tidak dipilih", "Not selected"), on, on ? Ui.HIJAU : Ui.PUDAR, -1);
+            sw.setOnCheckedChangeListener((v, c) -> {
+                if (!c && Soalan.aktif(this).size() <= 1) {
+                    Toast.makeText(this, T.t("Pilih sekurang-kurangnya satu subjek", "Choose at least one subject"), Toast.LENGTH_SHORT).show();
+                    v.setChecked(true);
+                    return;
+                }
+                Prefs.putBool(this, "subj_" + id, c);
+                build();
+            });
+            subj.addView(sw);
+        }
+        root.addView(subj, gap(16));
+
         // Jeda
         LinearLayout jeda = card();
         jeda.addView(head(T.t("JEDA KUIZ", "PAUSE QUIZ")));

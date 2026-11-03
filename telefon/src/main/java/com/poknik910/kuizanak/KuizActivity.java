@@ -137,14 +137,15 @@ public class KuizActivity extends Activity {
             fill.setLayoutParams(p);
         });
         subjekRow.removeAllViews();
-        int now = (n - 1) % Soalan.JUMLAH_SUBJEK;
-        for (int i = 0; i < Soalan.JUMLAH_SUBJEK; i++) {
-            TextView t = Ui.text(this, Soalan.namaSubjekKe(i), 12, i == now ? Ui.GELAP : Ui.PUDAR, true);
-            t.setBackground(i == now ? Ui.round(this, Ui.KUNING, 999) : Ui.outline(this, 0, Ui.GARIS, 1, 999));
+        String now = bank.subjekKe(n);
+        for (String id : bank.subjek()) {
+            boolean on = id.equals(now);
+            TextView t = Ui.text(this, Soalan.nama(id), 12, on ? Ui.GELAP : Ui.PUDAR, true);
+            t.setBackground(on ? Ui.round(this, Ui.KUNING, 999) : Ui.outline(this, 0, Ui.GARIS, 1, 999));
             t.setPadding(dp(11), dp(5), dp(11), dp(5));
             subjekRow.addView(t, Ui.lpm(this, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 6, 0));
         }
-        tag.setText((Soalan.namaSubjek(n) + " · " + Prefs.level(age)).toUpperCase());
+        tag.setText((Soalan.nama(now) + " · " + Prefs.level(age)).toUpperCase());
         soalan.setText(cur.teks);
         for (int i = 0; i < 4; i++) {
             btn[i].setText(i < cur.pilihan.length ? cur.pilihan[i] : "");
