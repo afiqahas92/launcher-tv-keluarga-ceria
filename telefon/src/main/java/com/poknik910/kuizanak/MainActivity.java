@@ -81,8 +81,7 @@ public class MainActivity extends Activity {
         LinearLayout apps = card();
         long now = System.currentTimeMillis();
         boolean paused = Prefs.paused(this);
-        for (int i = 0; i < Apps.GROUPS.length; i++) {
-            String g = Apps.GROUPS[i];
+        for (String g : Apps.all(this)) {
             boolean lockOn = Prefs.lockOn(this, g);
             long left = Prefs.unlockedUntil(this, g) - now;
             String s;
@@ -91,7 +90,7 @@ public class MainActivity extends Activity {
             else if (!lockOn || paused) { s = T.t("Dibuka tanpa kuiz", "Open without quiz"); col = Ui.KUNING; }
             else if (left > 0) { s = T.t("Dibuka · baki ", "Open · ") + Apps.minit(left) + T.t("", " left"); col = Ui.HIJAU; }
             else { s = T.t("Dikunci · perlu kuiz", "Locked · quiz needed"); col = Ui.MERAH; }
-            apps.addView(appRow(i, s, col));
+            apps.addView(appRow(g, s, col));
         }
         root.addView(apps, gap(14));
 
@@ -121,16 +120,16 @@ public class MainActivity extends Activity {
         setContentView(sv);
     }
 
-    private LinearLayout appRow(int i, String status, int col) {
+    private LinearLayout appRow(String g, String status, int col) {
         LinearLayout r = Ui.hbox(this);
         r.setPadding(0, dp(8), 0, dp(8));
-        TextView ic = Ui.text(this, Apps.LETTERS[i], 19, 0xFFFFFFFF, true);
+        TextView ic = Ui.text(this, Apps.letter(this, g), 19, 0xFFFFFFFF, true);
         ic.setGravity(Gravity.CENTER);
-        ic.setBackground(Ui.round(this, Apps.COLORS[i], 12));
+        ic.setBackground(Ui.round(this, Apps.color(g), 12));
         r.addView(ic, new LinearLayout.LayoutParams(dp(42), dp(42)));
         LinearLayout c = Ui.vbox(this);
         c.setPadding(dp(12), 0, 0, 0);
-        c.addView(Ui.text(this, Apps.NAMES[i], 16, Ui.TEKS, true));
+        c.addView(Ui.text(this, Apps.name(this, g), 16, Ui.TEKS, true));
         c.addView(Ui.text(this, status, 13, col, false));
         r.addView(c, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return r;

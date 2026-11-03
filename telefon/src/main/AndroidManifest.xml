@@ -30,6 +30,11 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
+        <!-- Senarai aplikasi di telefon, supaya ibu bapa boleh memilih aplikasi lain untuk dikunci -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -51,6 +56,8 @@
         <activity android:name=".SetupActivity" android:exported="false" android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".AdminActivity" android:exported="false" android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".TambahAppActivity" android:exported="false" android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".UpdateActivity" android:exported="false" android:screenOrientation="portrait"
             android:launchMode="singleTop" />

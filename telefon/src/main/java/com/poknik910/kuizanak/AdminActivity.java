@@ -68,8 +68,7 @@ public class AdminActivity extends Activity {
         LinearLayout apps = card();
         apps.addView(head(T.t("APLIKASI YANG PERLU KUIZ", "APPS THAT NEED THE QUIZ")));
         long now = System.currentTimeMillis();
-        for (int i = 0; i < Apps.GROUPS.length; i++) {
-            final String g = Apps.GROUPS[i];
+        for (String g : Apps.all(this)) {
             boolean on = Prefs.lockOn(this, g);
             boolean ada = Apps.installed(this, g) != null;
             long left = Prefs.unlockedUntil(this, g) - now;
@@ -77,17 +76,30 @@ public class AdminActivity extends Activity {
                     : left > 0 ? T.t("Dibuka · baki ", "Open · ") + Apps.minit(left) + T.t("", " left")
                     : T.t("Perlu kuiz", "Needs quiz");
             if (!ada) st += T.t(" · tidak dipasang", " · not installed");
-            Switch sw = sw(Apps.NAMES[i], st, on, on && left <= 0 ? Ui.HIJAU : (on ? Ui.KUNING : Ui.MERAH), i);
+            Switch sw = sw(Apps.name(this, g), st, on, on && left <= 0 ? Ui.HIJAU : (on ? Ui.KUNING : Ui.MERAH), ikon(g));
             sw.setOnCheckedChangeListener((v, c) -> {
                 Prefs.putBool(this, "lock_" + g, c);
                 KunciService.recheck();
                 build();
             });
             apps.addView(sw);
+            if (Apps.custom(g)) {
+                TextView buang = Ui.text(this, T.t("Buang daripada senarai", "Remove from list"), 13, Ui.MERAH, true);
+                buang.setPadding(dp(48), 0, 0, dp(8));
+                buang.setOnClickListener(v -> {
+                    Apps.removeCustom(this, g.substring(Apps.PREFIX.length()));
+                    KunciService.recheck();
+                    build();
+                });
+                apps.addView(buang);
+            }
         }
+        Button tambah = Ui.button(this, T.t("+ Tambah aplikasi lain", "+ Add another app"), true);
+        tambah.setOnClickListener(v -> startActivity(new Intent(this, TambahAppActivity.class)));
+        apps.addView(tambah, gap(10));
         Button kunci = Ui.button(this, T.t("Kunci semula semua sekarang", "Lock everything again now"), false);
         kunci.setOnClickListener(v -> {
-            for (String g : Apps.GROUPS) Prefs.putLng(this, "until_" + g, 0);
+            for (String g : Apps.all(this)) Prefs.putLng(this, "until_" + g, 0);
             Prefs.putLng(this, "pauseUntil", 0);
             Toast.makeText(this, T.t("Semua aplikasi dikunci semula", "All apps locked again"), Toast.LENGTH_SHORT).show();
             build();
@@ -118,7 +130,7 @@ public class AdminActivity extends Activity {
         subj.addView(sn);
         for (String id : Soalan.SUBJEK) {
             boolean on = Prefs.bool(this, "subj_" + id, true);
-            Switch sw = sw(Soalan.nama(id), on ? T.t("Dipilih", "Selected") : T.t("Tidak dipilih", "Not selected"), on, on ? Ui.HIJAU : Ui.PUDAR, -1);
+            Switch sw = sw(Soalan.nama(id), on ? T.t("Dipilih", "Selected") : T.t("Tidak dipilih", "Not selected"), on, on ? Ui.HIJAU : Ui.PUDAR, null);
             sw.setOnCheckedChangeListener((v, c) -> {
                 if (!c && Soalan.aktif(this).size() <= 1) {
                     Toast.makeText(this, T.t("Pilih sekurang-kurangnya satu subjek", "Choose at least one subject"), Toast.LENGTH_SHORT).show();
@@ -165,7 +177,7 @@ public class AdminActivity extends Activity {
         sec.addView(head(T.t("KESELAMATAN", "SECURITY")));
         Switch lindung = sw(T.t("Lindungi Tetapan dengan PIN", "Protect Settings with PIN"),
                 T.t("Anak tidak boleh mematikan Kunci Kuiz atau memadam aplikasi ini", "Child can't turn off Quiz Lock or remove this app"),
-                Prefs.protectSettings(this), Ui.HIJAU, -1);
+                Prefs.protectSettings(this), Ui.HIJAU, null);
         lindung.setOnCheckedChangeListener((v, c) -> { Prefs.putBool(this, "protect", c); build(); });
         sec.addView(lindung);
         Button pin = Ui.button(this, T.t("Tukar PIN admin", "Change admin PIN"), false);
@@ -225,7 +237,18 @@ public class AdminActivity extends Activity {
         return p;
     }
 
-    private Switch sw(String name, String sub, boolean on, int subColor, int appIndex) {
+    /** Ikon kecil untuk senarai: kotak warna bagi aplikasi asal, ikon sebenar bagi aplikasi tambahan. */
+    private android.graphics.drawable.Drawable ikon(String g) {
+        android.graphics.drawable.Drawable d = null;
+        if (Apps.custom(g)) {
+            try { d = getPackageManager().getApplicationIcon(g.substring(Apps.PREFIX.length())); } catch (Exception ignored) { }
+        }
+        if (d == null) d = Ui.round(this, Apps.color(g), 10);
+        d.setBounds(0, 0, dp(36), dp(36));
+        return d;
+    }
+
+    private Switch sw(String name, String sub, boolean on, int subColor, android.graphics.drawable.Drawable icon) {
         Switch s = new Switch(this);
         s.setText(name + "\n" + sub);
         s.setTextColor(Ui.TEKS);
@@ -237,10 +260,8 @@ public class AdminActivity extends Activity {
         sp.setSpan(new android.text.style.ForegroundColorSpan(subColor), name.length() + 1, sp.length(), 0);
         sp.setSpan(new android.text.style.RelativeSizeSpan(0.85f), name.length() + 1, sp.length(), 0);
         s.setText(sp);
-        if (appIndex >= 0) {
-            android.graphics.drawable.GradientDrawable ic = Ui.round(this, Apps.COLORS[appIndex], 10);
-            ic.setSize(dp(36), dp(36));
-            s.setCompoundDrawablesRelativeWithIntrinsicBounds(ic, null, null, null);
+        if (icon != null) {
+            s.setCompoundDrawablesRelative(icon, null, null, null);
             s.setCompoundDrawablePadding(dp(12));
         }
         return s;

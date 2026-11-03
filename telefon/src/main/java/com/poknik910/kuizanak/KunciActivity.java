@@ -54,7 +54,7 @@ public class KunciActivity extends Activity {
     private int dp(float v) { return Ui.dp(this, v); }
 
     private void build() {
-        String name = Apps.name(group);
+        String name = Apps.name(this, group);
         LinearLayout root = Ui.screen(this);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(dp(24), dp(56), dp(24), dp(28));
@@ -93,15 +93,17 @@ public class KunciActivity extends Activity {
         card.addView(ct);
         GridLayout g = new GridLayout(this);
         g.setColumnCount(3);
-        for (int i = 0; i < Apps.GROUPS.length; i++) {
-            boolean on = Prefs.lockOn(this, Apps.GROUPS[i]);
+        java.util.List<String> semua = Apps.all(this);
+        for (int i = 0; i < semua.size(); i++) {
+            String gi = semua.get(i);
+            boolean on = Prefs.lockOn(this, gi);
             LinearLayout cell = Ui.vbox(this);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            TextView ic = Ui.text(this, Apps.LETTERS[i], 21, 0xFFFFFFFF, true);
+            TextView ic = Ui.text(this, Apps.letter(this, gi), 21, 0xFFFFFFFF, true);
             ic.setGravity(Gravity.CENTER);
-            ic.setBackground(Ui.round(this, on ? Apps.COLORS[i] : Ui.KAD2, 14));
+            ic.setBackground(Ui.round(this, on ? Apps.color(gi) : Ui.KAD2, 14));
             cell.addView(ic, new LinearLayout.LayoutParams(dp(50), dp(50)));
-            TextView nm = Ui.text(this, Apps.NAMES[i], 11, on ? 0xFFC9D2D0 : Ui.PUDAR, false);
+            TextView nm = Ui.text(this, Apps.name(this, gi), 11, on ? 0xFFC9D2D0 : Ui.PUDAR, false);
             nm.setPadding(0, dp(6), 0, 0);
             cell.addView(nm);
             GridLayout.LayoutParams p = new GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3, 1f));
@@ -142,7 +144,11 @@ public class KunciActivity extends Activity {
                 .putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_ADMIN)));
         root.addView(ibu, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        setContentView(root);
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.setFillViewport(true);
+        sv.setBackgroundColor(Ui.LATAR);
+        sv.addView(root);
+        setContentView(sv);
     }
 
     private void close() {

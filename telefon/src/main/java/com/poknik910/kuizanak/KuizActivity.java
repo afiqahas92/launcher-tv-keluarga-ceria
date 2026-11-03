@@ -63,7 +63,7 @@ public class KuizActivity extends Activity {
         LinearLayout head = Ui.hbox(this);
         head.addView(Ui.text(this, Prefs.childName(this) + " · " + age + T.t(" tahun · ", " yrs · ") + Prefs.level(age), 15, Ui.TEKS, true),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        head.addView(Ui.text(this, T.t("untuk ", "for ") + Apps.name(group), 13, Ui.KUNING, true));
+        head.addView(Ui.text(this, T.t("untuk ", "for ") + Apps.name(this, group), 13, Ui.KUNING, true));
         root.addView(head);
 
         LinearLayout counts = Ui.hbox(this);
@@ -191,8 +191,8 @@ public class KuizActivity extends Activity {
         tag.setText(T.t("LULUS", "PASSED"));
         tag.setTextColor(Ui.HIJAU);
         soalan.setText(T.t("Tahniah, ", "Well done, ") + Prefs.childName(this) + "! " + betul + " / " + total);
-        msg.setText(Apps.name(group) + T.t(" dibuka selama " + min + " minit. Masa ini untuk " + Apps.name(group) + " sahaja.",
-                " is open for " + min + " minutes. This time is for " + Apps.name(group) + " only."));
+        msg.setText(Apps.name(this, group) + T.t(" dibuka selama " + min + " minit. Masa ini untuk " + Apps.name(this, group) + " sahaja.",
+                " is open for " + min + " minutes. This time is for " + Apps.name(this, group) + " only."));
         msg.setTextColor(Ui.HIJAU);
         pilihan.setVisibility(View.GONE);
         h.postDelayed(() -> {

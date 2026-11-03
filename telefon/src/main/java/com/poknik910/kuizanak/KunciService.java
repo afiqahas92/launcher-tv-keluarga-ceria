@@ -97,7 +97,7 @@ public class KunciService extends AccessibilityService {
     private void check() {
         if (fgPkg == null || !Prefs.setupDone(this) || skrinKami > 0 || fgPkg.equals(getPackageName())) return;
         long now = System.currentTimeMillis();
-        String g = Apps.group(fgPkg);
+        String g = Apps.group(this, fgPkg);
         if (g == null) {
             if (Prefs.protectSettings(this) && Apps.isProtected(fgPkg) && !Prefs.settingsOpen(this)) {
                 bounce(new Intent(this, PinActivity.class).putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_SETTINGS));
@@ -134,12 +134,12 @@ public class KunciService extends AccessibilityService {
 
     private void tick() {
         long now = System.currentTimeMillis();
-        String g = Apps.group(fgPkg);
+        String g = Apps.group(this, fgPkg);
         if (g != null && Prefs.lockOn(this, g) && !Prefs.paused(this)) {
             long left = Prefs.unlockedUntil(this, g) - now;
             if (left > 0 && left <= 5 * 60_000L && !g.equals(warnedGroup)) {
                 warnedGroup = g;
-                Toast.makeText(this, Apps.name(g) + T.t(": masa tinggal 5 minit", ": 5 minutes left"), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, Apps.name(this, g) + T.t(": masa tinggal 5 minit", ": 5 minutes left"), Toast.LENGTH_LONG).show();
             }
             if (left <= 0) {
                 warnedGroup = null;
@@ -154,11 +154,11 @@ public class KunciService extends AccessibilityService {
         if (nm == null) return;
         StringBuilder b = new StringBuilder();
         long soonest = Long.MAX_VALUE;
-        for (String g : Apps.GROUPS) {
+        for (String g : Apps.all(this)) {
             long left = Prefs.unlockedUntil(this, g) - now;
             if (left > 0 && Prefs.lockOn(this, g)) {
                 if (b.length() > 0) b.append(" · ");
-                b.append(Apps.name(g)).append(T.t(" baki ", " ")).append(Apps.minit(left));
+                b.append(Apps.name(this, g)).append(T.t(" baki ", " ")).append(Apps.minit(left));
                 soonest = Math.min(soonest, left);
             }
         }
