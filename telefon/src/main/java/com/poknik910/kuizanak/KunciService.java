@@ -28,6 +28,9 @@ public class KunciService extends AccessibilityService {
     private String warnedGroup;
     private long lastBounce;
 
+    /** Skrin kunci/kuiz/PIN aplikasi ini sedang dipaparkan: jangan ganggu (kuiz tidak boleh bermula semula). */
+    static volatile int skrinKami;
+
     static boolean running() {
         return instance != null;
     }
@@ -38,6 +41,15 @@ public class KunciService extends AccessibilityService {
             instance.lastBounce = 0;
             instance.check();
         });
+    }
+
+    /** Selepas skrin kami ditutup (contoh: anak tukar aplikasi melalui Terkini), semak semula aplikasi hadapan. */
+    static void recheckLater() {
+        if (instance != null) instance.h.postDelayed(() -> {
+            if (instance == null) return;
+            instance.lastBounce = 0;
+            instance.check();
+        }, 700);
     }
 
     @Override
@@ -62,6 +74,11 @@ public class KunciService extends AccessibilityService {
         CharSequence pkg = event.getPackageName();
         if (pkg == null) return;
         String p = pkg.toString();
+        if (p.equals(getPackageName())) {
+            // Skrin aplikasi ini (kuiz, kunci, PIN) di hadapan: YouTube dan lain-lain bukan lagi aplikasi hadapan.
+            fgPkg = p;
+            return;
+        }
         if (ignore(p)) return;
         if (!p.equals(fgPkg)) {
             fgPkg = p;
@@ -72,13 +89,13 @@ public class KunciService extends AccessibilityService {
 
     /** Papan kekunci, bar sistem dan aplikasi ini sendiri tidak dikira sebagai aplikasi hadapan. */
     private boolean ignore(String p) {
-        return p.equals(getPackageName()) || p.equals("com.android.systemui") || p.equals("android")
+        return p.equals("com.android.systemui") || p.equals("android")
                 || p.contains("inputmethod") || p.contains("keyboard") || p.contains("honeyboard")
                 || p.contains("swiftkey");
     }
 
     private void check() {
-        if (fgPkg == null || !Prefs.setupDone(this)) return;
+        if (fgPkg == null || !Prefs.setupDone(this) || skrinKami > 0 || fgPkg.equals(getPackageName())) return;
         long now = System.currentTimeMillis();
         String g = Apps.group(fgPkg);
         if (g == null) {

@@ -154,4 +154,17 @@ public class KunciActivity extends Activity {
     public void onBackPressed() {
         close();
     }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        KunciService.skrinKami++;
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        KunciService.skrinKami = Math.max(0, KunciService.skrinKami - 1);
+        KunciService.recheckLater();
+    }
 }

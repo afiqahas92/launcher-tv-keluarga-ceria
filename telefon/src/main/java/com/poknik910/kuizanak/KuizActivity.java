@@ -227,4 +227,17 @@ public class KuizActivity extends Activity {
         super.onDestroy();
         h.removeCallbacksAndMessages(null);
     }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        KunciService.skrinKami++;
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        KunciService.skrinKami = Math.max(0, KunciService.skrinKami - 1);
+        KunciService.recheckLater();
+    }
 }

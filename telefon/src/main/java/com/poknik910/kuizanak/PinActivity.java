@@ -135,4 +135,17 @@ public class PinActivity extends Activity {
         if (mode == MODE_SETTINGS) Apps.home(this);
         finish();
     }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        KunciService.skrinKami++;
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        KunciService.skrinKami = Math.max(0, KunciService.skrinKami - 1);
+        KunciService.recheckLater();
+    }
 }
