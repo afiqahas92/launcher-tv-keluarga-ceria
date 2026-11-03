@@ -13,7 +13,7 @@ final class AzanScheduler {
     private AzanScheduler() {}
 
     static void scheduleNext(Context c) {
-        AlarmManager am = c.getSystemService(AlarmManager.class);
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         Intent i = new Intent(c, AzanReceiver.class);
         PendingIntent old = PendingIntent.getBroadcast(c, 1, i, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
@@ -26,8 +26,10 @@ final class AzanScheduler {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, n.at, pi);
-            } else {
+            } else if (Build.VERSION.SDK_INT >= 23) {
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, n.at, pi);
+            } else {
+                am.setExact(AlarmManager.RTC_WAKEUP, n.at, pi);
             }
         } catch (SecurityException e) {
             am.set(AlarmManager.RTC_WAKEUP, n.at, pi);

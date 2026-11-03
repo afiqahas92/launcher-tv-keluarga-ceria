@@ -57,7 +57,7 @@ final class Popup {
             p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
             p.y = Ui.dp(svc, 36);
             try {
-                wm = svc.getSystemService(WindowManager.class);
+                wm = (WindowManager) svc.getSystemService(android.content.Context.WINDOW_SERVICE);
                 wm.addView(card, p);
                 shown = card;
             } catch (Exception e) {

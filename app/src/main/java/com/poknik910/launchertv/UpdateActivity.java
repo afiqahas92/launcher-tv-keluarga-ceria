@@ -95,7 +95,7 @@ public class UpdateActivity extends Activity {
 
     private void download() {
         if (rel == null) return;
-        if (!getPackageManager().canRequestPackageInstalls()) {
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
             status.setText(T.t("Benarkan \"Pasang aplikasi tidak dikenali\" untuk Launcher TV Keluarga, kemudian tekan Pasang sekali lagi.", "Allow \"Install unknown apps\" for Launcher TV Keluarga, then press Install again."));
             try {
                 startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));

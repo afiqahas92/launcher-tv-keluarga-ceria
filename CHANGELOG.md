@@ -1,3 +1,7 @@
+Versi 1.3.1
+
+- Kini boleh dipasang di TV Android yang lebih lama (Android 5.1 ke atas). Sebelum ini, TV dengan Android 7 atau lebih lama memaparkan "There was a problem parsing the package".
+
 Versi 1.3.0
 
 - Mod Kuiz kini ada kira-kira 860 soalan bagi 5 tahap umur (Prasekolah hingga Tingkatan 4–5), disusun mengikut topik KSSR/KSSM. Soalan Pendidikan Islam mengikut pegangan Ahli Sunnah wal Jamaah dan mazhab Syafie seperti yang digunakan oleh JAKIM. Soalan Matematik dijana secara automatik.

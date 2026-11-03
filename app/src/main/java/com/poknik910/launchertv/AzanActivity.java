@@ -25,6 +25,7 @@ public class AzanActivity extends Activity {
     private MediaPlayer player;
     private AudioManager audio;
     private AudioFocusRequest focus;
+    private final AudioManager.OnAudioFocusChangeListener focusListener = f -> { };
     private TextView status;
     private Button stop;
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -74,13 +75,17 @@ public class AzanActivity extends Activity {
     }
 
     private void play(boolean subuh) {
-        audio = getSystemService(AudioManager.class);
+        audio = (AudioManager) getSystemService(AUDIO_SERVICE);
         AudioAttributes attrs = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
-        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
-                .setAudioAttributes(attrs).setOnAudioFocusChangeListener(f -> { }).build();
-        if (audio != null) audio.requestAudioFocus(focus);
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(attrs).setOnAudioFocusChangeListener(focusListener).build();
+            if (audio != null) audio.requestAudioFocus(focus);
+        } else if (audio != null) {
+            audio.requestAudioFocus(focusListener, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+        }
 
         File f = file(this, subuh);
         if (!f.exists()) f = file(this, false);
@@ -119,6 +124,9 @@ public class AzanActivity extends Activity {
             try { player.stop(); } catch (Exception ignored) { }
             player.release();
         }
-        if (audio != null && focus != null) audio.abandonAudioFocusRequest(focus);
+        if (audio != null) {
+            if (android.os.Build.VERSION.SDK_INT >= 26 && focus != null) audio.abandonAudioFocusRequest(focus);
+            else audio.abandonAudioFocus(focusListener);
+        }
     }
 }

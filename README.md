@@ -14,6 +14,9 @@ https://github.com/poknik910-cyber/launcher-tv-keluarga-ceria/releases/latest/do
 
 ## Cara pasang di TV (tanpa komputer)
 
+Sesuai untuk Android TV / Google TV / TV box **Android 5.1 ke atas**.
+
+
 1. Di TV, buka aplikasi **Downloader** (pasang dari Play Store jika belum ada).
 2. Taip alamat di atas, tekan **Go**. APK akan dimuat turun.
 3. Jika diminta, benarkan **"Pasang aplikasi tidak dikenali"** untuk Downloader, kemudian tekan **Install**.

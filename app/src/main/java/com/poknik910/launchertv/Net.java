@@ -79,7 +79,7 @@ final class Net {
         try {
             int code = con.getResponseCode();
             if (code != 200) throw new IOException("HTTP " + code);
-            long total = con.getContentLengthLong();
+            long total = con.getContentLength();
             try (InputStream in = con.getInputStream(); OutputStream out = new FileOutputStream(dest)) {
                 byte[] buf = new byte[16384];
                 long done = 0;
