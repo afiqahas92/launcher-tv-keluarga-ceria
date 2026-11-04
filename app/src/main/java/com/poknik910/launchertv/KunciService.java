@@ -1,8 +1,11 @@
 package com.poknik910.launchertv;
 
 import android.accessibilityservice.AccessibilityService;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
@@ -18,6 +21,7 @@ import android.widget.Toast;
  * - YouTube/Netflix dikunci walau dibuka dari mana-mana (suara, butang remote, home asal)
  * - amaran 5 minit sebelum masa tonton tamat, kemudian kunci semula
  * - menutup paparan TV (auto-off)
+ * - selepas TV dihidupkan semula dari tidur, kembali ke launcher ini jika home asal yang muncul
  */
 public class KunciService extends AccessibilityService {
     private static final String[] HOME_ASAL = {"com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher",
@@ -31,6 +35,22 @@ public class KunciService extends AccessibilityService {
     private boolean warned;
     private long lastBounce;
     private int tick;
+    private String lastWinPkg;
+
+    /** Bila skrin hidup semula, Google TV biasanya memaparkan home asalnya. Semak dan kembali ke launcher ini. */
+    private final BroadcastReceiver skrinHidup = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            h.removeCallbacks(semakBangun);
+            h.postDelayed(semakBangun, 1500);
+            h.postDelayed(semakBangun, 4000);
+            h.postDelayed(semakBangun, 8000);
+        }
+    };
+
+    private final Runnable semakBangun = () -> {
+        if (lastWinPkg != null && isHome(lastWinPkg)) goHome();
+    };
 
     /** Pakej aplikasi yang sedang dibuka di TV (untuk status kawalan telefon). */
     static String currentApp() {
@@ -80,6 +100,12 @@ public class KunciService extends AccessibilityService {
         T.load(this);
         if (SystemClock.elapsedRealtime() < BOOT_GRACE_MS) goHome();
         h.post(timer);
+        try {
+            IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
+            f.addAction(Intent.ACTION_USER_PRESENT);
+            registerReceiver(skrinHidup, f);
+        } catch (Exception ignored) {
+        }
         ControlServer.ensure(this);
     }
 
@@ -87,6 +113,10 @@ public class KunciService extends AccessibilityService {
     public void onDestroy() {
         if (instance == this) instance = null;
         h.removeCallbacksAndMessages(null);
+        try {
+            unregisterReceiver(skrinHidup);
+        } catch (Exception ignored) {
+        }
         super.onDestroy();
     }
 
@@ -109,14 +139,15 @@ public class KunciService extends AccessibilityService {
         CharSequence cls = event.getClassName();
         if (pkg == null || cls == null) return;
         String p = pkg.toString();
+        String c = cls.toString();
+        lastWinPkg = p;
 
-        for (String home : HOME_ASAL) {
-            if (p.equals(home)) {
-                if (isActivity(p, cls.toString())) goHome();
-                return;
-            }
+        if (isHome(p)) {
+            // Sesetengah TV tidak membenarkan semakan aktiviti home asal, jadi terima juga nama kelas "...Activity".
+            if (Prefs.setupDone(this) && (isActivity(p, c) || c.endsWith("Activity"))) goHome();
+            return;
         }
-        if (!isActivity(p, cls.toString())) return;
+        if (!isActivity(p, c)) return;
         if (!p.equals(fgPkg)) {
             warned = false;
             fgSince = System.currentTimeMillis();
@@ -158,6 +189,11 @@ public class KunciService extends AccessibilityService {
         }
     };
 
+    private static boolean isHome(String pkg) {
+        for (String home : HOME_ASAL) if (home.equals(pkg)) return true;
+        return false;
+    }
+
     private boolean isActivity(String pkg, String cls) {
         try {
             getPackageManager().getActivityInfo(new ComponentName(pkg, cls), 0);
@@ -167,7 +203,12 @@ public class KunciService extends AccessibilityService {
         }
     }
 
+    private long lastHome;
+
     private void goHome() {
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastHome < 800) return;
+        lastHome = now;
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
     }

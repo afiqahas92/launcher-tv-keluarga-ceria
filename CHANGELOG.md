@@ -1,3 +1,7 @@
+Versi 1.3.2
+
+- Dibaiki (Google TV): selepas TV ditutup dan dihidupkan semula, TV kini kembali ke Launcher TV Keluarga dan tidak lagi tersangkut di home Google TV. Perlu "Kunci Kuiz" dihidupkan di Tetapan › Kebolehcapaian.
+
 Versi 1.3.1
 
 - Kini boleh dipasang di TV Android yang lebih lama (Android 5.1 ke atas). Sebelum ini, TV dengan Android 7 atau lebih lama memaparkan "There was a problem parsing the package".
