@@ -119,6 +119,7 @@ public class AzanActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        SolatKunci.selepasAzan(this);
         h.removeCallbacksAndMessages(null);
         if (player != null) {
             try { player.stop(); } catch (Exception ignored) { }

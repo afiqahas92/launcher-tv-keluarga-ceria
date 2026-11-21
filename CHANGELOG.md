@@ -1,3 +1,10 @@
+Versi 1.4.1
+
+- Baru: **Kunci waktu solat.** Setiap kali masuk waktu Subuh, Zohor, Asar, Maghrib dan Isyak, TV dikunci dengan paparan nama waktu solat dan ayat "Solatlah kamu sebelum kamu disolatkan." Jika azan dihidupkan, kunci bermula selepas skrin azan ditutup. Admin boleh hidupkan atau matikan, dan pilih tempoh 5 hingga 60 minit (asal 15 minit) di Panel Admin. Ibu bapa boleh buka lebih awal dengan PIN admin.
+- Baru: **Susun app di skrin utama.** Pilih app kegemaran untuk baris bawah dan alih kedudukannya. Tekan lama butang OK pada app, atau buka Panel Admin › Susun.
+- **Kawalan telefon kini percuma** untuk semua. Tiada lagi bayaran atau kata laluan pengaktifan.
+- Kemas kini kini disemak di GitHub, dan di folder Google Drive jika GitHub tidak dapat dicapai.
+
 Versi 1.3.2
 
 - Dibaiki (Google TV): selepas TV ditutup dan dihidupkan semula, TV kini kembali ke Launcher TV Keluarga dan tidak lagi tersangkut di home Google TV. Perlu "Kunci Kuiz" dihidupkan di Tetapan › Kebolehcapaian.

@@ -55,6 +55,7 @@ public class AdminActivity extends Activity {
     private int dp(float v) { return Ui.dp(this, v); }
 
     private void build() {
+        SolatKunci.tambahTetapan(this, list);
         section(T.t("Mod Kuiz", "Quiz Mode"));
         list.addView(toggle(T.t("Kuiz untuk YouTube", "Quiz for YouTube"), T.t("HIDUP · anak perlu lulus kuiz dulu", "ON · children must pass the quiz first"), T.t("DIMATIKAN · semua boleh tonton terus", "OFF · everyone can watch directly"), "kuizYt", true));
         list.addView(toggle(T.t("Kuiz untuk Netflix", "Quiz for Netflix"), T.t("HIDUP · anak perlu lulus kuiz dulu", "ON · children must pass the quiz first"), T.t("DIMATIKAN · semua boleh tonton terus", "OFF · everyone can watch directly"), "kuizNf", true));

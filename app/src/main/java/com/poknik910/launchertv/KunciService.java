@@ -157,6 +157,7 @@ public class KunciService extends AccessibilityService {
     }
 
     private void checkLock() {
+        if (SolatKunci.semakServis(this)) return;
         if (fgPkg == null || !Prefs.setupDone(this)) return;
         if (Prefs.isLocked(this, fgPkg) && !Prefs.watchAllowed(this)) {
             long now = System.currentTimeMillis();

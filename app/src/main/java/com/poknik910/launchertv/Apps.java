@@ -60,6 +60,8 @@ final class Apps {
 
     /** Beberapa aplikasi untuk deretan utama home screen. */
     static List<Entry> favourites(Context c, int max) {
+        List<Entry> susun = SusunApp.kegemaran(c, max);
+        if (susun != null) return susun;
         List<Entry> all = all(c);
         List<Entry> out = new ArrayList<>();
         for (String p : UTAMA) {

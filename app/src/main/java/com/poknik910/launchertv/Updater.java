@@ -50,7 +50,9 @@ final class Updater {
             } else {
                 Prefs.putStr(c, "updVersion", null);
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            // GitHub tidak dapat dicapai: semak folder Google Drive sebagai sandaran.
+            return DriveUpdater.check(c, true);
         }
         return cached(c);
     }

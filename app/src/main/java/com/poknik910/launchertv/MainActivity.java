@@ -298,6 +298,7 @@ public class MainActivity extends Activity {
         ui.removeCallbacks(tick);
         ui.post(tick);
         bg.execute(this::loadBackground);
+        SolatKunci.semakSkrinUtama(this);
     }
 
     @Override
@@ -473,6 +474,7 @@ public class MainActivity extends Activity {
                 v -> startActivity(new Intent(this, PinActivity.class).putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_ADMIN))));
         appRow.addView(appTile(T.t("Semua App", "All Apps"), "", null, false, v -> startActivity(new Intent(this, AppsActivity.class))));
         if (first != null) first.requestFocus();
+        SusunApp.pasang(this, appRow);
     }
 
     private View appTile(String label, String sub, android.graphics.drawable.Drawable img, boolean isBanner, View.OnClickListener l) {

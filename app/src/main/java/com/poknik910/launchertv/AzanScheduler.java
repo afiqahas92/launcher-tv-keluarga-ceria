@@ -13,6 +13,7 @@ final class AzanScheduler {
     private AzanScheduler() {}
 
     static void scheduleNext(Context c) {
+        SolatKunci.jadual(c);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         Intent i = new Intent(c, AzanReceiver.class);
