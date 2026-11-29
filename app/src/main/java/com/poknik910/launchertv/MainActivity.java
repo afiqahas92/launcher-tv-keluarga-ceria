@@ -465,7 +465,7 @@ public class MainActivity extends Activity {
         List<Apps.Entry> fav = Apps.favourites(this, 4);
         View first = null;
         for (Apps.Entry e : fav) {
-            String sub = Prefs.isLocked(this, e.pkg) ? (Prefs.watchAllowed(this) ? T.t("Dibuka", "Unlocked") : T.t("Kunci kuiz: ON", "Quiz lock: ON")) : "";
+            String sub = Prefs.isLocked(this, e.pkg) ? (Prefs.watchAllowed(this, e.pkg) ? T.t("Dibuka", "Unlocked") : T.t("Kunci kuiz: ON", "Quiz lock: ON")) : "";
             View t = appTile(e.label, sub, e.banner != null ? e.banner : e.icon, e.banner != null, v -> Apps.open(this, e));
             if (first == null) first = t;
             appRow.addView(t);

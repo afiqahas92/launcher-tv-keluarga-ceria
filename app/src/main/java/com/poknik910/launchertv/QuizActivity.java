@@ -197,7 +197,8 @@ public class QuizActivity extends Activity {
     private void lulus() {
         selesai = true;
         int min = Prefs.rewardMinutes(this);
-        Prefs.putLng(this, "unlockUntil", System.currentTimeMillis() + min * 60_000L);
+        // App tambahan dibuka berasingan; YouTube/Netflix kekal seperti biasa.
+        Prefs.putLng(this, KunciAppLain.ada(this, pkg) ? KunciAppLain.kunciMasa(pkg) : "unlockUntil", System.currentTimeMillis() + min * 60_000L);
         Prefs.putStr(this, "lastPassName", child.name);
         Prefs.putLng(this, "lastPassAt", System.currentTimeMillis());
         soalan.setText(T.t("Tahniah, ", "Congratulations, ") + child.name + T.t("! Lulus ", "! Passed ") + betul + "/" + total);

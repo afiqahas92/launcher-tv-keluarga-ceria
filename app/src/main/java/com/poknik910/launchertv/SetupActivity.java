@@ -30,6 +30,9 @@ public class SetupActivity extends Activity {
     private LinearLayout steps, body;
     private TextView title, sub;
     private int step;
+    private int zonPeringkat; // 0 negara, 1 zon/provinsi, 2 kota
+    private String zonProvinsi;
+    private String tzPilihan;
     private boolean zoneOnly;
     private String firstPin;
     private PinPad pad;
@@ -110,7 +113,88 @@ public class SetupActivity extends Activity {
 
     private void showZone() {
         step = 0;
+        zonPeringkat = 0;
         renderSteps();
+        title.setText(T.t("Pilih zon waktu solat anda", "Choose your prayer time zone"));
+        sub.setText(T.t("Pilih negara anda dahulu.", "Choose your country first."));
+        body.removeAllViews();
+        LinearLayout l = Ui.vbox(this);
+        body.addView(l);
+        View my = zoneRowView("Malaysia", T.t("Waktu solat rasmi JAKIM e-Solat", "Official JAKIM e-Solat prayer times"), v -> showZoneMalaysia());
+        l.addView(my);
+        l.addView(zoneRowView("Indonesia", T.t("Jadwal sholat Kementerian Agama RI (Kemenag)", "Ministry of Religious Affairs (Kemenag) prayer schedule"), v -> showProvinsi()));
+        my.requestFocus();
+    }
+
+    private void showProvinsi() {
+        zonPeringkat = 1;
+        title.setText(T.t("Pilih provinsi", "Choose your province"));
+        sub.setText(T.t("Indonesia · jadwal Kementerian Agama RI.", "Indonesia · Ministry of Religious Affairs schedule."));
+        JSONArray z = Solat.zonIndonesia(this);
+        java.util.LinkedHashMap<String, Integer> prov = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < z.length(); i++) {
+            String p = z.optJSONObject(i).optString("p");
+            prov.put(p, prov.containsKey(p) ? prov.get(p) + 1 : 1);
+        }
+        LinearLayout l = senaraiBaru();
+        View first = null;
+        for (java.util.Map.Entry<String, Integer> e : prov.entrySet()) {
+            final String p = e.getKey();
+            View row = zoneRowView(p, e.getValue() + T.t(" kabupaten/kota", " regencies/cities"), v -> showKota(p));
+            if (first == null || p.equals(zonProvinsi)) first = row;
+            l.addView(row);
+        }
+        if (first != null) first.requestFocus();
+    }
+
+    private void showKota(String provinsi) {
+        zonPeringkat = 2;
+        zonProvinsi = provinsi;
+        title.setText(provinsi);
+        sub.setText(T.t("Pilih kabupaten atau kota tempat tinggal anda.", "Choose the regency or city where you live."));
+        JSONArray z = Solat.zonIndonesia(this);
+        LinearLayout l = senaraiBaru();
+        View first = null;
+        for (int i = 0; i < z.length(); i++) {
+            JSONObject o = z.optJSONObject(i);
+            if (!provinsi.equals(o.optString("p"))) continue;
+            final String id = o.optString("id"), nama = o.optString("n"), tz = o.optString("tz");
+            String w = tz.endsWith("Jayapura") ? "WIT" : (tz.endsWith("Makassar") ? "WITA" : "WIB");
+            View row = zoneRowView(nama, provinsi + " · " + w, v -> { tzPilihan = tz; chooseZone("ID" + id, nama + ", " + provinsi); });
+            if (first == null) first = row;
+            l.addView(row);
+        }
+        if (first != null) first.requestFocus();
+    }
+
+    private LinearLayout senaraiBaru() {
+        body.removeAllViews();
+        ScrollView sv = new ScrollView(this);
+        LinearLayout l = Ui.vbox(this);
+        sv.addView(l);
+        body.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        return l;
+    }
+
+    private View zoneRowView(String tajuk, String keterangan, View.OnClickListener klik) {
+        LinearLayout row = Ui.vbox(this);
+        row.setFocusable(true);
+        row.setClickable(true);
+        row.setBackground(Ui.focusable(this, Ui.LATAR, Ui.KAD2, 12));
+        row.setPadding(dp(14), dp(8), dp(14), dp(8));
+        row.addView(Ui.text(this, tajuk, 15, Ui.TEKS, true));
+        TextView d = Ui.text(this, keterangan, 12, Ui.PUDAR, false);
+        d.setMaxLines(2);
+        row.addView(d);
+        row.setOnClickListener(klik);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.setMargins(0, dp(2), 0, dp(2));
+        row.setLayoutParams(p);
+        return row;
+    }
+
+    private void showZoneMalaysia() {
+        zonPeringkat = 1;
         title.setText(T.t("Pilih zon waktu solat anda", "Choose your prayer time zone"));
         sub.setText(T.t("Waktu solat rasmi JAKIM e-Solat. Memuatkan senarai zon…", "Official JAKIM e-Solat prayer times. Loading zone list…"));
         body.removeAllViews();
@@ -176,6 +260,7 @@ public class SetupActivity extends Activity {
         int comma = pendek.indexOf(',');
         if (comma > 0) pendek = pendek.substring(0, comma);
         Prefs.putStr(this, "zone", code);
+        Prefs.putStr(this, "zoneTz", code.startsWith("ID") ? tzPilihan : null);
         Prefs.putStr(this, "daerah", daerah);
         Prefs.putStr(this, "zoneShort", pendek.trim());
         Prefs.putStr(this, "lat", null);
@@ -332,6 +417,8 @@ public class SetupActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (step == 0 && zonPeringkat == 2) { showProvinsi(); return; }
+        if (step == 0 && zonPeringkat == 1) { showZone(); return; }
         if (zoneOnly || Prefs.setupDone(this)) super.onBackPressed();
         else if (step == 1) showZone();
     }

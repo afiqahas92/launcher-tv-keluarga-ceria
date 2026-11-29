@@ -36,7 +36,10 @@ final class Prefs {
 
     // ---- Persediaan ----
     static boolean setupDone(Context c) { return bool(c, "setupDone", false); }
-    static String zone(Context c) { return str(c, "zone", "SGR01"); }
+    static String zone(Context c) {
+        Solat.aturTz(str(c, "zoneTz", null));
+        return str(c, "zone", "SGR01");
+    }
     static String zoneLabel(Context c) { return str(c, "zoneLabel", ""); }
 
     // ---- Kuiz ----
@@ -49,11 +52,21 @@ final class Prefs {
         if (pkg == null) return null;
         if (bool(c, "kuizYt", true)) for (String s : YOUTUBE) if (s.equals(pkg)) return "YouTube";
         if (bool(c, "kuizNf", true)) for (String s : NETFLIX) if (s.equals(pkg)) return "Netflix";
+        if (KunciAppLain.ada(c, pkg)) return KunciAppLain.nama(c, pkg);
         return null;
     }
 
     static boolean isLocked(Context c, String pkg) {
         return lockGroup(c, pkg) != null;
+    }
+
+    /** Boleh buka app ini tanpa kuiz? App tambahan ada kuiz berasingan. */
+    static boolean watchAllowed(Context c, String pkg) {
+        if (!KunciAppLain.ada(c, pkg)) return watchAllowed(c);
+        long now = System.currentTimeMillis();
+        return bool(c, "adminSession", false)
+                || lng(c, "pauseUntil", 0) > now
+                || lng(c, KunciAppLain.kunciMasa(pkg), 0) > now;
     }
 
     /** Boleh tonton sekarang tanpa kuiz? */

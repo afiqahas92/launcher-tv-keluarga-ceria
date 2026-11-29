@@ -1,3 +1,8 @@
+Versi 1.5.0
+
+- Baru: **Kunci lebih banyak app.** Di Panel Admin › Mod Kuiz, tekan **+ Tambah app untuk dikunci** dan pilih mana-mana app yang dipasang di TV. Setiap app tambahan ada kuiz berasingan: lulus kuiz untuk satu app hanya membuka app itu. Tekan **Buang** untuk lepaskan kunci. YouTube dan Netflix kekal seperti biasa.
+- Baru: **Zon waktu solat Indonesia.** Semasa memilih zon, pilih negara dahulu: Malaysia (JAKIM) atau Indonesia (jadwal Kementerian Agama RI melalui api.myquran.com). Indonesia ada 34 provinsi dan 518 kabupaten/kota, dan jam serta waktu solat mengikut WIB, WITA atau WIT kota yang dipilih.
+
 Versi 1.4.1
 
 - Baru: **Kunci waktu solat.** Setiap kali masuk waktu Subuh, Zohor, Asar, Maghrib dan Isyak, TV dikunci dengan paparan nama waktu solat dan ayat "Solatlah kamu sebelum kamu disolatkan." Jika azan dihidupkan, kunci bermula selepas skrin azan ditutup. Admin boleh hidupkan atau matikan, dan pilih tempoh 5 hingga 60 minit (asal 15 minit) di Panel Admin. Ibu bapa boleh buka lebih awal dengan PIN admin.

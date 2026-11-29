@@ -159,7 +159,7 @@ public class KunciService extends AccessibilityService {
     private void checkLock() {
         if (SolatKunci.semakServis(this)) return;
         if (fgPkg == null || !Prefs.setupDone(this)) return;
-        if (Prefs.isLocked(this, fgPkg) && !Prefs.watchAllowed(this)) {
+        if (Prefs.isLocked(this, fgPkg) && !Prefs.watchAllowed(this, fgPkg)) {
             long now = System.currentTimeMillis();
             if (now - lastBounce < 1500) return;
             lastBounce = now;
@@ -177,7 +177,7 @@ public class KunciService extends AccessibilityService {
                 if (fgPkg != null && Prefs.isLocked(KunciService.this, fgPkg)
                         && !Prefs.bool(KunciService.this, "adminSession", false)
                         && Prefs.lng(KunciService.this, "pauseUntil", 0) < System.currentTimeMillis()) {
-                    long left = Prefs.lng(KunciService.this, "unlockUntil", 0) - System.currentTimeMillis();
+                    long left = Prefs.lng(KunciService.this, KunciAppLain.ada(KunciService.this, fgPkg) ? KunciAppLain.kunciMasa(fgPkg) : "unlockUntil", 0) - System.currentTimeMillis();
                     if (left > 0 && left <= 5 * 60_000L && !warned) {
                         warned = true;
                         Toast.makeText(KunciService.this, T.t("Masa tonton tinggal 5 minit", "5 minutes of watch time left"), Toast.LENGTH_LONG).show();

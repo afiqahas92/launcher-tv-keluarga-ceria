@@ -22,7 +22,15 @@ final class Solat {
         return (T.en() ? NAMA_EN : NAMA_MS)[Math.max(0, Math.min(5, i))];
     }
     static final int SYURUK = 1;
-    static final TimeZone TZ = TimeZone.getTimeZone("Asia/Kuala_Lumpur");
+    static final TimeZone TZ_MY = TimeZone.getTimeZone("Asia/Kuala_Lumpur");
+    /** Zon waktu jam dan waktu solat. Malaysia secara asal; Indonesia ikut WIB/WITA/WIT kota yang dipilih. */
+    static volatile TimeZone TZ = TZ_MY;
+    private static final String API_ID = "https://api.myquran.com/v2/sholat/jadwal/";
+
+    static void aturTz(String tzId) {
+        TimeZone z = tzId == null || tzId.isEmpty() ? TZ_MY : TimeZone.getTimeZone(tzId);
+        if (!z.getID().equals(TZ.getID())) TZ = z;
+    }
     private static final String API = "https://api.waktusolat.app";
     private static final String[] BULAN_HIJRI_EN = {"Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Awwal",
             "Jumada al-Thani", "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"};
@@ -115,6 +123,12 @@ final class Solat {
         String k = key(zone, year, month1);
         if (cache(c).contains(k)) return true;
         try {
+            if (zone.startsWith("ID")) {
+                String id = jadualIndonesia(zone.substring(2), year, month1);
+                if (id == null) return false;
+                cache(c).edit().putString(k, id).apply();
+                return true;
+            }
             String raw = Net.get(API + "/v2/solat/" + zone + "?year=" + year + "&month=" + month1);
             JSONObject o = new JSONObject(raw);
             JSONArray arr = o.has("prayers") ? o.getJSONArray("prayers") : o.getJSONArray("prayerTime");
@@ -123,6 +137,45 @@ final class Solat {
             return true;
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    /** Jadual sebulan Kementerian Agama RI (melalui api.myquran.com), ditukar ke format yang sama seperti JAKIM. */
+    private static String jadualIndonesia(String id, int year, int month1) throws Exception {
+        String raw = Net.get(API_ID + id + "/" + year + "/" + (month1 < 10 ? "0" : "") + month1);
+        JSONArray j = new JSONObject(raw).getJSONObject("data").getJSONArray("jadwal");
+        if (j.length() < 28) return null;
+        String[] src = {"subuh", "terbit", "dzuhur", "ashar", "maghrib", "isya"};
+        JSONArray prayers = new JSONArray();
+        for (int i = 0; i < j.length(); i++) {
+            JSONObject d = j.getJSONObject(i);
+            String[] tarikh = d.getString("date").split("-");
+            int y = Integer.parseInt(tarikh[0]), m = Integer.parseInt(tarikh[1]), day = Integer.parseInt(tarikh[2]);
+            JSONObject o = new JSONObject();
+            o.put("day", day);
+            o.put("hijri", "");
+            for (int s = 0; s < src.length; s++) {
+                String[] hm = d.getString(src[s]).trim().split(":");
+                Calendar cal = Calendar.getInstance(TZ);
+                cal.clear();
+                cal.set(y, m - 1, day, Integer.parseInt(hm[0]), Integer.parseInt(hm[1]), 0);
+                o.put(KEYS[s], cal.getTimeInMillis() / 1000L);
+            }
+            prayers.put(o);
+        }
+        return new JSONObject().put("prayers", prayers).toString();
+    }
+
+    /** Senarai kabupaten/kota Indonesia (dalam app): [{id, n, p, tz}]. */
+    static JSONArray zonIndonesia(Context c) {
+        try (java.io.InputStream is = c.getAssets().open("zon_indonesia.json")) {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) > 0) b.write(buf, 0, n);
+            return new JSONArray(b.toString("UTF-8"));
+        } catch (Exception e) {
+            return new JSONArray();
         }
     }
 

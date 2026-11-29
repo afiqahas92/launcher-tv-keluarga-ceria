@@ -25,7 +25,9 @@ final class Cuaca {
             int comma = nama.indexOf(',');
             if (comma > 0) nama = nama.substring(0, comma);
             nama = nama.replace("Daerah", "").replace("Bandaraya", "").trim();
-            String url = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=ms&countryCode=MY&name="
+            boolean indonesia = Prefs.zone(c).startsWith("ID");
+            if (indonesia) nama = nama.replaceFirst("^(Kab\\.|Kota)\\s+", "").trim();
+            String url = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=ms&countryCode=" + (indonesia ? "ID" : "MY") + "&name="
                     + URLEncoder.encode(nama, "UTF-8");
             JSONArray r = new JSONObject(Net.get(url)).optJSONArray("results");
             if (r != null && r.length() > 0) {

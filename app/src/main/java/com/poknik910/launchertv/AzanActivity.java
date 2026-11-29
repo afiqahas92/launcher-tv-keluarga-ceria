@@ -60,7 +60,7 @@ public class AzanActivity extends Activity {
         box.addView(Ui.text(this, nama, 72, Ui.TEKS, true));
         Solat.Hari hari = Solat.today(this);
         String masa = hari != null ? Solat.hm(hari.masa[Math.max(0, Math.min(5, index))]) : "";
-        box.addView(Ui.text(this, masa + T.t(" · Zon ", " · Zone ") + Prefs.zone(this), 17, Ui.TEKS, false));
+        box.addView(Ui.text(this, masa + T.t(" · Zon ", " · Zone ") + (Prefs.zone(this).startsWith("ID") ? Prefs.str(this, "zoneShort", "") : Prefs.zone(this)), 17, Ui.TEKS, false));
         status = Ui.text(this, T.t("Azan sedang berkumandang…", "Azan is playing…"), 14, 0xFFD5DDE6, false);
         status.setPadding(0, Ui.dp(this, 16), 0, 0);
         box.addView(status);

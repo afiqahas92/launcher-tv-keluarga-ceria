@@ -57,7 +57,7 @@ public class ProfileActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (pkg != null && Prefs.watchAllowed(this)) {
+        if (pkg != null && Prefs.watchAllowed(this, pkg)) {
             // Sudah lulus kuiz atau Admin membenarkan.
             Apps.launch(this, pkg);
             finish();

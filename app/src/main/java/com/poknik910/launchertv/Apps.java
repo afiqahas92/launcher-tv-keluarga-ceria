@@ -76,7 +76,7 @@ final class Apps {
 
     /** Buka aplikasi. Jika dikunci dan belum lulus kuiz, tunjuk skrin "Siapa yang menonton?". */
     static void open(Activity a, Entry e) {
-        if (Prefs.isLocked(a, e.pkg) && !Prefs.watchAllowed(a)) {
+        if (Prefs.isLocked(a, e.pkg) && !Prefs.watchAllowed(a, e.pkg)) {
             a.startActivity(new Intent(a, ProfileActivity.class)
                     .putExtra(ProfileActivity.EXTRA_PKG, e.pkg)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
