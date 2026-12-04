@@ -57,6 +57,9 @@ public class MainActivity extends Activity {
     private TextView offCount;
 
     private boolean builtLang;
+    private int builtHadis;
+    private JSONObject hadisHari, ayatHari;
+    private boolean giliranHadis;
     private long lastInteraction;
     private long lastCuaca;
     private File shownWallpaper;
@@ -68,6 +71,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         T.load(this);
         builtLang = T.en();
+        builtHadis = hadisMode();
         setContentView(build());
     }
 
@@ -150,7 +154,8 @@ public class MainActivity extends Activity {
         TextView hak = Ui.text(this, Ui.hakMilik(), 9, Ui.PUDAR, false);
         hak.setPadding(0, dp(6), dp(4), 0);
         kanan.addView(hak);
-        kanan.addView(buildHadis(), Ui.lpm(this, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 10, 0, 0));
+        View kadHadis = buildHadis();
+        if (hadisMode() == 2) kanan.addView(kadHadis, Ui.lpm(this, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 10, 0, 0));
 
         // ---- kemas kini tersedia
         updateBanner = Ui.button(this, "", true);
@@ -170,10 +175,10 @@ public class MainActivity extends Activity {
         ayatTajuk = Ui.text(this, T.t("AYAT HARIAN", "VERSE OF THE DAY"), 9, Ui.PUDAR, true);
         ayatTajuk.setLetterSpacing(0.12f);
         ayatTeks = Ui.text(this, "", 12, Ui.TEKS, false);
-        ayatTeks.setMaxLines(2);
+        ayatTeks.setMaxLines(3);
         ayat.addView(ayatTajuk);
         ayat.addView(ayatTeks);
-        solatAyat.addView(ayat, Ui.lpm(this, dp(225), dp(66), 10, 0, 0, 0));
+        solatAyat.addView(ayat, Ui.lpm(this, dp(380), ViewGroup.LayoutParams.WRAP_CONTENT, 10, 0, 0, 0));
         content.addView(solatAyat, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // ---- aplikasi
@@ -278,7 +283,7 @@ public class MainActivity extends Activity {
         resumed = true;
         T.load(this);
         ControlServer.ensure(this);
-        if (builtLang != T.en()) {
+        if (builtLang != T.en() || builtHadis != hadisMode()) {
             recreate();
             return;
         }
@@ -297,6 +302,8 @@ public class MainActivity extends Activity {
         refreshSolat();
         ui.removeCallbacks(tick);
         ui.post(tick);
+        ui.removeCallbacks(gilir);
+        if (hadisMode() == 1 && hadisHari != null) ui.postDelayed(gilir, 15000);
         bg.execute(this::loadBackground);
         SolatKunci.semakSkrinUtama(this);
     }
@@ -306,6 +313,7 @@ public class MainActivity extends Activity {
         super.onPause();
         resumed = false;
         ui.removeCallbacks(tick);
+        ui.removeCallbacks(gilir);
         hideOffOverlay();
     }
 
@@ -355,7 +363,7 @@ public class MainActivity extends Activity {
         if (m != lastMinute) {
             lastMinute = m;
             refreshSolat();
-            if (m == 0) refreshWallpaper();
+            refreshWallpaper();
         }
     }
 
@@ -426,19 +434,43 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 0 = tidak dipaparkan, 1 = kecil berganti dengan ayat, 2 = besar di sebelah kanan. */
+    private int hadisMode() {
+        return Prefs.num(this, "hadisMode", 1);
+    }
+
+    /** Tukar antara ayat dan hadis setiap 15 saat (mod kecil sahaja). */
+    private final Runnable gilir = new Runnable() {
+        @Override
+        public void run() {
+            giliranHadis = !giliranHadis;
+            paintAyat();
+            ui.postDelayed(this, 15000);
+        }
+    };
+
+    private void paintAyat() {
+        if (hadisMode() == 1 && giliranHadis && hadisHari != null) {
+            ayatTajuk.setText(T.t("HADIS HARIAN", "HADITH OF THE DAY"));
+            ayatTeks.setText("“" + (T.en() ? hadisHari.optString("en", hadisHari.optString("ms")) : hadisHari.optString("ms")) + "”");
+        } else if (ayatHari != null) {
+            ayatTajuk.setText(T.t("AYAT HARIAN · ", "VERSE OF THE DAY · ") + ayatHari.optString("surah"));
+            ayatTeks.setText(T.en() ? ayatHari.optString("en", ayatHari.optString("ms")) : ayatHari.optString("ms"));
+        }
+    }
+
     private void refreshHadis() {
         JSONObject hd = Harian.hadis(this);
+        hadisHari = hd;
         if (hd != null) {
             hadisAr.setText(hd.optString("ar"));
             hadisMs.setText("“" + (T.en() ? hd.optString("en", hd.optString("ms")) : hd.optString("ms")) + "”");
             hadisRujukan.setText(T.en() ? hd.optString("rujukan_en", hd.optString("rujukan")) : hd.optString("rujukan"));
             hadisStatus.setText(hd.optString("status", "Sahih").toUpperCase(Locale.ROOT));
         }
-        JSONObject ay = Harian.ayat(this);
-        if (ay != null) {
-            ayatTajuk.setText(T.t("AYAT HARIAN · ", "VERSE OF THE DAY · ") + ay.optString("surah"));
-            ayatTeks.setText(T.en() ? ay.optString("en", ay.optString("ms")) : ay.optString("ms"));
-        }
+        ayatHari = Harian.ayat(this);
+        if (hadisMode() != 1) giliranHadis = false;
+        paintAyat();
     }
 
     private void refreshWallpaper() {

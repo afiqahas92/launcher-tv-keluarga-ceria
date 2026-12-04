@@ -1,6 +1,7 @@
 package com.poknik910.launchertv;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -24,6 +25,11 @@ public class MenuActivity extends Activity {
 
         Button wp = item(root, T.t("Tukar wallpaper & azan (imbas QR dengan telefon)", "Change wallpaper & azan (scan QR with phone)"));
         wp.setOnClickListener(v -> startActivity(new Intent(this, WallpaperActivity.class)));
+        Button hd = item(root, hadisLabel(this));
+        hd.setOnClickListener(v -> {
+            Prefs.putNum(this, "hadisMode", (Prefs.num(this, "hadisMode", 1) + 1) % 3);
+            hd.setText(hadisLabel(this));
+        });
         item(root, T.t("Panel Admin (perlu PIN)", "Admin Panel (PIN required)")).setOnClickListener(v -> startActivity(new Intent(this, PinActivity.class)
                 .putExtra(PinActivity.EXTRA_THEN, PinActivity.THEN_ADMIN)));
         item(root, T.t("Kawalan telefon (ibu bapa)", "Phone control (parents)")).setOnClickListener(v -> startActivity(new Intent(this, PinActivity.class)
@@ -51,6 +57,14 @@ public class MenuActivity extends Activity {
         sv.addView(root);
         setContentView(sv);
         wp.requestFocus();
+    }
+
+    static String hadisLabel(Context c) {
+        switch (Prefs.num(c, "hadisMode", 1)) {
+            case 0: return T.t("Hadis harian: Tidak dipaparkan", "Hadith of the day: Hidden");
+            case 2: return T.t("Hadis harian: Besar di sebelah kanan", "Hadith of the day: Large on the right");
+            default: return T.t("Hadis harian: Kecil, berganti dengan ayat", "Hadith of the day: Small, alternates with verse");
+        }
     }
 
     private Button item(LinearLayout root, String label) {

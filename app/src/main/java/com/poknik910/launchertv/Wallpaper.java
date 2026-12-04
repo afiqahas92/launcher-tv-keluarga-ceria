@@ -30,13 +30,24 @@ final class Wallpaper {
         return out;
     }
 
-    /** Gambar yang patut dipaparkan sekarang (tayangan slaid tukar setiap jam). */
+    /** Pilihan tempoh tukar gambar (minit). 0 = mati. */
+    static final int[] SLAID_PILIHAN = {15, 30, 60, 120, 0};
+
+    /** Tempoh tukar gambar semasa (minit). 0 = mati. */
+    static long slaidMin(Context c) {
+        long v = Prefs.lng(c, "slaidMin", -1);
+        if (v >= 0) return v;
+        return Prefs.bool(c, "slaid", true) ? 60 : 0;
+    }
+
+    /** Gambar yang patut dipaparkan sekarang (tayangan slaid ikut tempoh yang dipilih). */
     static File current(Context c) {
         List<File> all = all(c);
         if (all.isEmpty()) return null;
-        if (Prefs.bool(c, "slaid", true) && all.size() > 1) {
-            long jam = System.currentTimeMillis() / 3_600_000L;
-            return all.get((int) (jam % all.size()));
+        long min = slaidMin(c);
+        if (min > 0 && all.size() > 1) {
+            long slot = System.currentTimeMillis() / (min * 60_000L);
+            return all.get((int) (slot % all.size()));
         }
         String chosen = Prefs.str(c, "wallpaper", null);
         if (chosen != null) {

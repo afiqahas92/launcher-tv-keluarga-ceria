@@ -104,8 +104,13 @@ public class WallpaperActivity extends Activity {
         slaidVal = Ui.text(this, "", 14, Ui.KUNING, true);
         slaid.addView(slaidVal);
         slaid.setOnClickListener(v -> {
-            Prefs.putBool(this, "slaid", !Prefs.bool(this, "slaid", true));
+            int[] pil = Wallpaper.SLAID_PILIHAN;
+            long now = Wallpaper.slaidMin(this);
+            int idx = 0;
+            for (int i = 0; i < pil.length; i++) if (pil[i] == now) idx = i;
+            Prefs.putLng(this, "slaidMin", pil[(idx + 1) % pil.length]);
             paintSlaid();
+            refresh();
         });
         right.addView(slaid);
         azanStatus = Ui.text(this, "", 13, Ui.PUDAR, false);
@@ -183,7 +188,12 @@ public class WallpaperActivity extends Activity {
     }
 
     private void paintSlaid() {
-        slaidVal.setText(Prefs.bool(this, "slaid", true) ? T.t("Setiap 1 jam", "Every hour") : T.t("Mati", "Off"));
+        long m = Wallpaper.slaidMin(this);
+        String txt;
+        if (m == 0) txt = T.t("Mati", "Off");
+        else if (m % 60 == 0) txt = m == 60 ? T.t("Setiap 1 jam", "Every hour") : T.t("Setiap " + (m / 60) + " jam", "Every " + (m / 60) + " hours");
+        else txt = T.t("Setiap " + m + " minit", "Every " + m + " minutes");
+        slaidVal.setText(txt);
     }
 
     private void refresh() {
@@ -202,7 +212,7 @@ public class WallpaperActivity extends Activity {
             iv.setImageBitmap(thumb(f));
             iv.setOnClickListener(v -> {
                 Prefs.putStr(this, "wallpaper", f.getAbsolutePath());
-                Prefs.putBool(this, "slaid", false);
+                Prefs.putLng(this, "slaidMin", 0);
                 paintSlaid();
                 refresh();
             });
