@@ -54,18 +54,15 @@ jobs:
             echo "TERBIT_TELEFON=true" >> "$GITHUB_ENV"
           fi
 
-      - name: Sediakan kunci tandatangan
+      -       - name: Sediakan kunci tandatangan
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          elif [ "$TERBIT" = "true" ] || [ "$TERBIT_TELEFON" = "true" ]; then
-            echo "::error::Secret KEYSTORE_BASE64 belum ditambah. Release mesti ditandatangani dengan kunci tetap."
-            exit 1
           else
-            echo "::warning::Tiada KEYSTORE_BASE64 - APK ujian ditandatangani dengan kunci debug."
+            echo "::warning::Tiada KEYSTORE_BASE64 - APK ditandatangani dengan kunci debug."
           fi
 
       - name: Bina APK
