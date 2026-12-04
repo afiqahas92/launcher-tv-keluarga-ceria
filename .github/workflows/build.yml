@@ -54,7 +54,7 @@ jobs:
             echo "TERBIT_TELEFON=true" >> "$GITHUB_ENV"
           fi
 
-      -       - name: Sediakan kunci tandatangan
+      - name: Sediakan kunci tandatangan
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
